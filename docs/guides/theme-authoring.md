@@ -4,94 +4,79 @@ slug: /Guides/ThemeAuthoring
 
 # 主题开发
 
-主题包用于调整已支持的布局 skin 和 CSS 自定义属性，不执行脚本或修改业务行为。格式 v1 已冻结并标记为 deprecated，现有主题仍可打包、上传和应用。
+Tide 将默认的翻转卡片换成节点列表，点击详情时打开侧边抽屉。只需两个源文件和与目标站点同版本的 Dash，可直接在本地打包。
 
-完整字段、选择器和包大小限制见 [主题配置](../configuration/themes.md) 和 [主题包格式](../reference/theme-package.md)。
+## 创建两个文件
 
-## 建立目录
-
-最小主题包含两个文件：
-
-```text
-my-theme/
-  theme.json
-  tokens.css
-```
-
-`recipes.css`、`preview.png` 和 `README.md` 按需添加。包内文件位于 ZIP 根目录。
-
-## 写入 Manifest
-
-`theme.json` 示例：
+新建 `tide/` 目录。在 `tide/theme.json` 中设置主题 ID、版本和布局。若只需调整颜色，可将整个 `layout` 对象的值改成 `{}`。
 
 ```json
 {
-  "id": "ops-dark",
-  "name": "Ops Dark",
+  "format_version": 2,
+  "id": "tide",
+  "name": "Tide",
   "version": "1.0.0",
-  "description": "Dark operator theme",
-  "skin": {
-    "admin": {
-      "shell": "sidebar",
-      "frame": "layered"
-    },
+  "layout": {
     "dashboard": {
-      "summary": "cards",
-      "density": "comfortable"
+      "summary": "strip",
+      "nodes": {
+        "view": "list",
+        "details": "drawer"
+      }
     }
   }
 }
 ```
 
-四个 skin 字段必须显式填写。Dash 不会为缺失字段补默认值。
-
-## 写入 CSS
-
-`tokens.css` 只声明 CSS 自定义属性：
+把下列样式保存为 `tide/tokens.css`。`:root` 同时作用于明暗两种模式，`:root.dark` 只覆盖深色模式的差异。
 
 ```css
-:root[data-theme="ops-dark"] {
-  --color-bg: #0f172a;
-  --color-surface: #111827;
-  --color-text: #e5e7eb;
-  --color-accent: #22c55e;
+:root {
+  --theme-page-bg: #eef6f6;
+  --theme-fg-accent: #036b70;
 }
-
-:root.dark[data-theme="ops-dark"] {
-  --color-bg: #020617;
-  --color-surface: #0f172a;
+:root.dark {
+  --theme-page-bg: #101d24;
+  --theme-fg-accent: #65dcd2;
 }
 ```
 
-`recipes.css` 使用相同的选择器范围，用于补充 recipe token：
+## 在工作台试用
+
+在自己的 Dash 站点访问 `/theme-studio`，无需登录。点击 **打开文件**，同时选择上述两个文件，切换到 **仪表盘**。检查摘要条、节点搜索和详情抽屉，再切换明暗模式。
+
+| 想要的效果 | 修改 `layout.dashboard.nodes` |
+| --- | --- |
+| 列表内展开 | 将 `details` 改为 `expand` |
+| 表格与弹窗 | 设置 `view` 为 `table`，`details` 为 `modal` |
+| 恢复翻转卡片 | 设置 `view` 为 `grid`，`details` 为 `flip` |
+
+也可从内置的两个示例开始。[Frost](https://github.com/Ithildur/Ithiltir/tree/main/web/src/theme/starter) 使用卡片和原地展开。[Operator](https://github.com/Ithildur/Ithiltir/tree/main/internal/theme/builtin/operator) 使用表格和抽屉，工作台提供的副本 ID 为 `operator-custom`。
+
+工作台按示例分别保留草稿。编辑内容和本地图片留在当前标签页，刷新或关闭前请逐个下载修改过的文件。预览使用示例数据，最终校验由打包命令执行。
+
+## 调整组件和背景
+
+可选的 `tide/recipes.css` 可以覆盖卡片、输入框等组件的[公开变量](https://github.com/Ithildur/Ithiltir/blob/main/docs/theme-variables.md)。以下代码调整卡片圆角、页面最大宽度和输入框焦点色。
 
 ```css
-:root[data-theme="ops-dark"] {
-  --recipe-panel-radius: 8px;
-  --recipe-table-density: compact;
+:root {
+  --card-radius: 12px;
+  --dashboard-max-width: 88rem;
+  --input-focus: var(--theme-fg-accent);
 }
 ```
 
-不在主题包中写组件选择器、普通 CSS 属性、at-rule 或外部资源引用。
+如需背景图，把文件放在 `tide/assets/sky.webp`，在 `tokens.css` 的 `:root` 内添加 `--theme-page-image: theme-asset("sky.webp");`。在工作台预览时，连同源文件一起选中图片。包内图片对外公开。
 
-## 准备预览图
+## 打包与验证
 
-`preview.png` 用于管理台预览。预览内容不得包含节点名、IP、密钥或客户信息。
+在 `tide/` 的上级目录运行命令。可将使用示例数据的仪表盘截图保存为 `tide/preview.png`，作为管理页缩略图。
 
-## 打包
-
-```bash
-dash pack-theme -src ./my-theme -out ops-dark.zip
+```sh
+dash pack-theme -src ./tide -out ./tide.zip
 ```
 
-`-out` 省略时输出 `<theme-id>.zip`。扩展名不是 `.zip` 时自动补 `.zip`。命令在写入压缩包前校验 Manifest、CSS、预览图和文件列表。
+在测试站点的 **系统设置 → 皮肤** 上传 `tide.zip`，点击 **应用皮肤**。检查桌面端和手机端的布局、搜索、详情及键盘操作。若视图与预览不同，先把个人节点布局恢复为 **跟随主题**。
 
-## 上传和验证
-
-1. 在管理台上传主题包。
-2. 确认校验通过。
-3. 预览主题。
-4. 应用主题。
-5. 检查管理台和看板的导航、表格、图表及深色模式。
-
-校验失败时，根据返回结果检查主题 ID、必需文件、Manifest 字段、CSS 语法和包大小。运行时缺少当前主题包或主题包损坏时，Dash 保留主题 ID，并回退到内置默认 skin。
+同 ID 上传会替换旧包。另存主题时，应先修改 `id`。全部字段、资源限制和旧包迁移见[主题包格式](../reference/theme-package.md)。全站 CSS 和恢复模式见[主题配置](../configuration/themes.md)。

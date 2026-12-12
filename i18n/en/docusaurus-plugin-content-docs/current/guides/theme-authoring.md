@@ -5,94 +5,79 @@ title: Theme Development
 
 # Theme Development
 
-Theme packages change supported layout skins and CSS custom properties. They do not execute scripts or change application behavior. Format v1 is frozen and deprecated, but existing themes can still be packaged, uploaded, and applied.
+Tide replaces the default flip cards with a list. Opening a node shows its details in a side drawer. You need two files and the same version of Dash as your target site.
 
-See [Theme Config](../configuration/themes.md) and [Theme Package](../reference/theme-package.md) for complete field, selector, and package-size limits.
+## Create the source files
 
-## Create the Directory
-
-A minimal theme contains two files:
-
-```text
-my-theme/
-  theme.json
-  tokens.css
-```
-
-Add `recipes.css`, `preview.png`, and `README.md` when required. Package files remain at the ZIP root.
-
-## Write the Manifest
-
-Example `theme.json`:
+Create a directory named `tide/`. Save the manifest below as `tide/theme.json`. To keep the default layout and change only colors, replace the value of `layout` with `{}`.
 
 ```json
 {
-  "id": "ops-dark",
-  "name": "Ops Dark",
+  "format_version": 2,
+  "id": "tide",
+  "name": "Tide",
   "version": "1.0.0",
-  "description": "Dark operator theme",
-  "skin": {
-    "admin": {
-      "shell": "sidebar",
-      "frame": "layered"
-    },
+  "layout": {
     "dashboard": {
-      "summary": "cards",
-      "density": "comfortable"
+      "summary": "strip",
+      "nodes": {
+        "view": "list",
+        "details": "drawer"
+      }
     }
   }
 }
 ```
 
-All four skin fields are explicit. Dash does not supply defaults for missing fields.
-
-## Write CSS
-
-Use `tokens.css` only for CSS custom properties:
+Save these styles as `tide/tokens.css`. The `:root` block applies in both modes. Use `:root.dark` for dark mode overrides.
 
 ```css
-:root[data-theme="ops-dark"] {
-  --color-bg: #0f172a;
-  --color-surface: #111827;
-  --color-text: #e5e7eb;
-  --color-accent: #22c55e;
+:root {
+  --theme-page-bg: #eef6f6;
+  --theme-fg-accent: #036b70;
 }
-
-:root.dark[data-theme="ops-dark"] {
-  --color-bg: #020617;
-  --color-surface: #0f172a;
+:root.dark {
+  --theme-page-bg: #101d24;
+  --theme-fg-accent: #65dcd2;
 }
 ```
 
-`recipes.css` uses the same selector range for recipe tokens:
+## Try the layout in the studio
+
+Open `/theme-studio` on your Dash site. No sign-in is required. Select **Open files** and choose both files together. Switch to **Dashboard** to try the summary strip, node search and details drawer. Check both light and dark modes.
+
+| Goal | Edit `layout.dashboard.nodes` |
+| --- | --- |
+| Expand a row in place | Change `details` to `expand` |
+| Show a table with a dialog | Set `view` to `table` and `details` to `modal` |
+| Restore flip cards | Set `view` to `grid` and `details` to `flip` |
+
+You can also start from [Frost](https://github.com/Ithildur/Ithiltir/tree/main/web/src/theme/starter) for cards with inline details, or [Operator](https://github.com/Ithildur/Ithiltir/tree/main/internal/theme/builtin/operator) for a table with a drawer. The studio gives the editable Operator copy the ID `operator-custom`.
+
+Each example has its own draft. Edits and local images stay in the current tab. Download each edited file before refreshing or closing the tab. The preview uses sample data. The packer performs final validation.
+
+## Customize components and backgrounds
+
+Use the optional `tide/recipes.css` to override [component properties](https://github.com/Ithildur/Ithiltir/blob/main/docs/theme-variables.md). This example adjusts card corners, page width and the input focus color.
 
 ```css
-:root[data-theme="ops-dark"] {
-  --recipe-panel-radius: 8px;
-  --recipe-table-density: compact;
+:root {
+  --card-radius: 12px;
+  --dashboard-max-width: 88rem;
+  --input-focus: var(--theme-fg-accent);
 }
 ```
 
-Do not add component selectors, normal CSS properties, at-rules, or external resource references.
+For a background image, add `tide/assets/sky.webp` and put `--theme-page-image: theme-asset("sky.webp");` inside the `:root` block in `tokens.css`. Open the image together with the source files to preview it. Installed images are public.
 
-## Prepare the Preview
+## Package and verify
 
-`preview.png` is displayed in the admin console. Do not include node names, IP addresses, keys, or customer data in the image.
+Run the command from the parent directory of `tide/`. To include an admin thumbnail, save a dashboard screenshot with sample data as `tide/preview.png` before packing.
 
-## Package
-
-```bash
-dash pack-theme -src ./my-theme -out ops-dark.zip
+```sh
+dash pack-theme -src ./tide -out ./tide.zip
 ```
 
-Without `-out`, the command writes `<theme-id>.zip`. It adds `.zip` when the supplied output name has another extension. The command validates the manifest, CSS, preview, and file list before writing the archive.
+Upload `tide.zip` in **System Settings → Skins** on a test site and select **Apply skin**. Check layout, search, details and keyboard access on desktop and mobile. If the layout differs from the preview, reset personal node layout preferences to **Default**.
 
-## Upload and Verify
-
-1. Upload the package in the admin console.
-2. Confirm validation succeeds.
-3. Preview the theme.
-4. Apply the theme.
-5. Check navigation, tables, charts, and dark mode in the admin console and dashboard.
-
-When validation fails, use the returned result to check the theme ID, required files, manifest fields, CSS syntax, and package size. If an active package becomes missing or damaged, Dash keeps the theme ID and falls back to the built-in default skin.
+Uploading the same ID replaces the previous package. Change `id` first to create a separate theme. See [Theme Package](../reference/theme-package.md) for options, limits and migration, or [Themes](../configuration/themes.md) for site-wide CSS and recovery.

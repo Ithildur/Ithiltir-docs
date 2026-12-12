@@ -7,6 +7,16 @@ title: Upgrade
 
 Dash database migrations are forward-only. Node updates use a separate lifecycle.
 
+## Upgrading from 0.4.1 to 0.4.2
+
+Before upgrading from `0.4.1`, back up PostgreSQL, `$DASH_HOME/themes/` and the original theme packages. Migration `0017` adds the `max_bucket_p95` traffic direction and a monthly snapshot column. Replacing only the binary cannot roll back this migration.
+
+Managed updates run the migration before starting the new Dash version. For manual deployments, stop the old process, keep the existing `DASH_HOME`, run `dash migrate -config <config-path>` with the new binary, then start the new service. Existing traffic direction settings are unchanged.
+
+Theme packages must declare `"format_version": 2` and a `layout` object. Rename `skin` to `layout` and `admin.shell` to `admin.navigation`. Remove `[data-theme=…]` from selectors and move component properties to `recipes.css`. Follow the [author guide](../guides/theme-authoring.md) to repack and upload with the original ID. An unmigrated active theme is marked `broken` and falls back to the default.
+
+Clients reading manifests, theme lists and upload responses must read `layout` and `layout.admin.navigation`. With `max_bucket_p95`, the traffic API omits `selected_p95_direction`. Older monthly snapshots may return `null` for `selected_p95_bytes_per_sec`.
+
 ## Upgrading from 0.4.0 to 0.4.1
 
 The official `0.4.0` release and `0.4.1` use the same database schema. This upgrade has no pending database migrations.

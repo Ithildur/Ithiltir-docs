@@ -6,6 +6,16 @@ slug: /Install/Upgrade
 
 Ithiltir 有两类升级：Dash 升级和 Node 升级。Dash 数据库迁移只支持前向演进。
 
+## 从 0.4.1 升级到 0.4.2
+
+从 `0.4.1` 升级前，备份 PostgreSQL、`$DASH_HOME/themes/` 和原始主题包。迁移 `0017` 新增流量统计方向 `max_bucket_p95` 和月度快照列。迁移后不能只换回旧二进制。
+
+受管更新执行迁移后自动启动新版 Dash。手工部署时先停止旧进程，保留原有 `DASH_HOME`，使用新二进制执行 `dash migrate -config <配置路径>`，再启动新版服务。已有流量统计方向保持不变。
+
+主题包必须显式声明 `"format_version": 2` 和 `layout` 对象。旧包需将 `skin` 改为 `layout`，将 `admin.shell` 改为 `admin.navigation`。移除选择器中的 `[data-theme=…]`，把组件变量移到 `recipes.css`，按[主题制作指南](../guides/theme-authoring.md)用原 ID 重新打包上传。未迁移的已选主题标记为 `broken`，页面回退到默认主题。
+
+读取主题清单、主题列表和上传响应的客户端需改读 `layout` 和 `layout.admin.navigation`。选择 `max_bucket_p95` 后，流量 API 省略 `selected_p95_direction`。旧月度快照的 `selected_p95_bytes_per_sec` 可能为 `null`。
+
 ## 从 0.4.0 升级到 0.4.1
 
 正式版 `0.4.0` 与 `0.4.1` 使用相同的数据库结构，本次升级没有待执行的新迁移。

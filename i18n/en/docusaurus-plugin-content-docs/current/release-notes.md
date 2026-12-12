@@ -9,6 +9,28 @@ Release Notes record version changes that affect deployment, upgrades, configura
 
 ## Dash
 
+### 0.4.2
+
+Released 2026-12-12
+
+[GitHub Release](https://github.com/Ithildur/Ithiltir/releases/tag/0.4.2)
+
+#### Upgrade requirements
+
+- Upgrading from `0.4.1` requires migration `0017`. Back up PostgreSQL and custom themes first. See [Upgrade](./installation/upgrade.md).
+- Dash accepts only [v2 theme packages](./reference/theme-package.md). Manifests and admin API responses now use `layout`. If the active theme has not been migrated, Dash uses the default and keeps the original ID and files.
+
+#### Themes and dashboard
+
+- Open local files in the [theme studio](./guides/theme-authoring.md) to preview components and layouts with sample data in both color modes. Start from Frost or Operator.
+- Nodes support grid, list and table views. Details can flip, expand inline, open in a drawer or dialog, or use a separate page. Visitors can override both view and detail preferences.
+- The dashboard loads layout and styles together. Administrators can save site-wide CSS separately and use [recovery mode](./configuration/themes.md#recovery) if a stylesheet hides controls.
+- Mobile alert event filters collapse while showing the applied conditions.
+
+#### Traffic accounting
+
+The new [`max_bucket_p95`](./configuration/traffic.md) direction is available globally and per node. Dash takes the higher of the inbound and outbound average rates in each valid five-minute interval before calculating P95. Existing `max` behavior is unchanged.
+
 ### 0.4.1
 
 Release date: 2026-11-23

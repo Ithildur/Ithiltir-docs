@@ -72,11 +72,13 @@ sudo /opt/Ithiltir-dash/bin/dash update recover
 
 ```bash
 curl -i https://dash.example.com/api/version
-curl -i https://dash.example.com/theme/active.css
+curl -i https://dash.example.com/theme/runtime.json
 curl -I https://dash.example.com/deploy/linux/install.sh
 ```
 
 如果 `/` 正常但 `/api` 返回 404，反向代理很可能只转发了 SPA，没有转发后端路径。
+
+默认主题未启用自定义 CSS 时，`/theme/runtime.json` 返回 `204` 属于正常结果。若自定义样式遮挡操作入口，使用[主题恢复模式](../configuration/themes.md#恢复主题)。
 
 ## 节点不上线
 

@@ -174,7 +174,7 @@ After trimming, `secret` must contain 8–128 Unicode characters. Invalid values
 
 Node billing cycle fields are atomic. If any cycle field is submitted, the request must include `traffic_cycle_mode` and every field required by that mode. Stored modes are `calendar_month`, `whmcs_compatible`, and `clamp_to_month_end`. Legacy `default` is accepted only without other cycle fields and is stored as an explicit calendar month.
 
-`traffic_direction_mode` allows `default`, `out`, `both`, and `max`. `default` inherits the global direction mode; other values override that node.
+`traffic_direction_mode` allows `default`, `out`, `both`, `max`, and `max_bucket_p95`. `default` inherits the global direction mode; other values override that node.
 
 `/api/admin/nodes/traffic-p95` accepts `ids` and `enabled`. `enabled` is required. `ids` must be a non-empty positive integer array, cannot contain duplicates, and can contain at most 10000 items. The command validates all node IDs first, then updates them in one transaction. Success returns `204`; any missing or deleted node returns `404 not_found`, and no node is updated.
 
@@ -202,6 +202,7 @@ Only `guest_access_mode`, `usage_mode`, and `direction_mode` are writable. Sendi
 - `GET /api/statistics/traffic/monthly` supports `months` in `1..24` and `period=current|previous`.
 - Traffic queries use each node's explicit billing cycle. Only `traffic_direction_mode=default` inherits the global direction.
 - Traffic summary, daily, and monthly responses keep raw `in_*` and `out_*` fields. The active accounting view is exposed through `selected_bytes`, `selected_p95_bytes_per_sec`, `selected_peak_bytes_per_sec`, and selected direction fields.
+- In `max_bucket_p95` mode, Dash omits `selected_p95_direction`. Older monthly snapshots can have inbound and outbound P95 values but return `null` for `selected_p95_bytes_per_sec` even with `p95_status=available`.
 - Clients use `data_complete`, `coverage_ratio`, `gap_count`, and `reset_count`. The deprecated `partial` field has been removed.
 
 ## Current Node Metrics
@@ -292,6 +293,12 @@ Channel reads include delivery health, retry/probe times, and pending/blocked co
 | `POST` | `/api/admin/system/themes/upload` | Upload theme zip |
 | `POST` | `/api/admin/system/themes/{id}/apply` | Apply theme |
 | `DELETE` | `/api/admin/system/themes/{id}` | Delete theme |
+| `GET` | `/api/admin/system/theme-css` | Read administrator CSS |
+| `PUT` | `/api/admin/system/theme-css` | Replace administrator CSS |
+
+Upload a ZIP in the multipart `file` field. The ZIP limit is 20 MiB, the request limit is 21 MiB and the read/write window is five minutes. Success returns `201` with package details. Both list and upload responses include `format_version: 2` and the resolved [`layout`](./theme-package.md). Invalid packages return `400 invalid_theme_package`.
+
+The administrator CSS endpoints use `{"enabled":false,"css":""}`. Both fields are required. CSS is limited to 128 KiB and must contain non-whitespace text when enabled. Updates return `204` on success or `400 invalid_fields` for invalid values.
 
 System settings include `history_guest_access_mode`, `dash_update_channel`, `dash_update_mode`, `logo_url`, `page_title`, `topbar_text`, `pve_guest_visible`, `pve_guest_names_visible`, `uptime_guest_visible`, `uptime_warning_sla`, and `uptime_error_sla`. `PATCH` accepts partial updates. `PUT` requires the first six fields.
 
@@ -304,6 +311,20 @@ New `logo_url` values accept same-origin absolute paths, supported base64 image 
 `GET /api/admin/system/dash-update/check` returns the target version and opaque `install_revision`. `POST /run` accepts `action=update|reinstall`, `channel`, `lang`, and the immutable plan fields from the check response. A stale plan finishes with `failure_code=install_changed` and never selects another target.
 
 Update jobs and transactions persist under `$DASH_HOME/runtime/dash-update`. `failure_code=recovery_required` requires root to run `dash update recover`.
+
+## Public theme resources
+
+These paths start at the site root and support `GET` and `HEAD`. The browser loads the layout and styles together through `/theme/runtime.json` with caching disabled.
+
+| Path | Response |
+| --- | --- |
+| `/theme/runtime.json` | Active `manifest` and `css`, with `custom_css` when administrator CSS is enabled |
+| `/theme/active.json` | Resolved manifest, or `404` for the default |
+| `/theme/active.css` | Package CSS, empty for the default |
+| `/theme/preview/{id}.png` | Preview image |
+| `/theme/assets/{id}.{sha256}.{filename}` | Package image cached by digest for one year |
+
+With the default theme, including fallback, the runtime endpoint returns `204`. If administrator CSS is enabled, it returns `200` with a null `manifest`, an empty `css` string and `custom_css`. Storage read failures return `503`.
 
 ## PVE Access
 

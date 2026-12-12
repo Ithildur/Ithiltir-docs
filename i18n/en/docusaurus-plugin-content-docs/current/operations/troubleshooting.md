@@ -56,11 +56,13 @@ Check the reverse proxy:
 
 ```bash
 curl -i https://dash.example.com/api/version
-curl -i https://dash.example.com/theme/active.css
+curl -i https://dash.example.com/theme/runtime.json
 curl -I https://dash.example.com/deploy/linux/install.sh
 ```
 
 If `/` works but `/api` returns 404, the reverse proxy is probably forwarding only the SPA and not backend paths.
+
+A `204` from `/theme/runtime.json` is expected for the default theme with custom CSS disabled. If styles block the controls, use [theme recovery mode](../configuration/themes.md#recovery).
 
 ## Node Does Not Come Online
 

@@ -8,6 +8,28 @@ slug: /ReleaseNotes
 
 ## Dash
 
+### 0.4.2
+
+发布日期：2026-12-12
+
+[GitHub 发布页](https://github.com/Ithildur/Ithiltir/releases/tag/0.4.2)
+
+#### 升级要求
+
+- 从 `0.4.1` 升级须应用迁移 `0017`。升级前备份 PostgreSQL 和自定义主题。操作步骤见[升级](./installation/upgrade.md)。
+- 仅支持 [v2 主题包](./reference/theme-package.md)。主题清单和管理 API 统一使用 `layout`。未迁移的已选主题回退到默认主题，原 ID 和文件保留。
+
+#### 主题与看板
+
+- 在 [主题工作台](./guides/theme-authoring.md) 打开本地文件，用示例数据预览组件、布局和明暗模式。可从 Frost 或 Operator 开始制作主题。
+- 节点支持网格、列表和表格。详情可翻转、原地展开、使用抽屉或弹窗，也可在独立页面查看。访客可以覆盖主题的视图和详情设置。
+- 看板同时加载布局和样式。管理员可单独保存全站 CSS，样式遮挡操作入口时可进入[恢复模式](./configuration/themes.md#恢复主题)。
+- 移动端告警事件筛选器支持折叠，已应用的条件仍可见。
+
+#### 流量统计
+
+全局和节点级统计方向新增 [`max_bucket_p95`](./configuration/traffic.md)。每个有效的五分钟时段先取入站与出站平均速率的较大值，再计算 P95。原有 `max` 行为保持不变。
+
 ### 0.4.1
 
 发布日期：2026-11-23

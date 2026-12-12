@@ -15,7 +15,7 @@ Only these fields are writable globally:
 | --- | --- |
 | `guest_access_mode` | `disabled`, `by_node` |
 | `usage_mode` | `lite`, `billing` |
-| `direction_mode` | `out`, `both`, `max` |
+| `direction_mode` | `out`, `both`, `max`, `max_bucket_p95` |
 
 The settings response retains `cycle_mode`, `billing_start_day`, `billing_anchor_date`, and `billing_timezone` only as a fixed compatibility shape representing a calendar month. Sending any billing-cycle field to the global PATCH returns `400 billing_cycle_is_per_node`.
 
@@ -33,7 +33,7 @@ New nodes store `calendar_month` and day 1. Legacy clients may send `traffic_cyc
 
 `traffic_billing_anchor_date` accepts `YYYY-MM-DD` or RFC3339 and is stored as `YYYY-MM-DD`. Empty timezone falls back to the app timezone on read.
 
-Only `traffic_direction_mode=default` inherits the global direction. `out`, `both`, and `max` override it per node.
+Only `traffic_direction_mode=default` inherits the global direction. `out`, `both`, `max`, and `max_bucket_p95` override it per node.
 
 ## Usage Modes
 
@@ -70,6 +70,8 @@ The rebuild range is the intersection of raw NIC retention in `database.retentio
 - P95 fields are non-null only when `p95_status=available`.
 
 P95 is calculated only in `billing` mode for nodes with `traffic_p95_enabled`. It requires at least 20 valid samples.
+
+`max_bucket_p95` uses the same totals and peaks as `max`. For P95 it takes the higher inbound or outbound average rate in each valid five-minute interval, then calculates the percentile across those values. In `max_bucket_p95` mode, Dash omits `selected_p95_direction`. Older monthly snapshots can have inbound and outbound P95 values but return `null` for `selected_p95_bytes_per_sec` even with `p95_status=available`.
 
 ## Guest Access
 

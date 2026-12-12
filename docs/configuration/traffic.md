@@ -37,7 +37,7 @@ Dash 从 Node 上报的网卡计数器生成流量统计。原始入站和出站
 | --- | --- |
 | `guest_access_mode` | `disabled`、`by_node` |
 | `usage_mode` | `lite`、`billing` |
-| `direction_mode` | `out`、`both`、`max` |
+| `direction_mode` | `out`、`both`、`max`、`max_bucket_p95` |
 
 `cycle_mode`、`billing_start_day`、`billing_anchor_date` 和 `billing_timezone` 只为旧响应结构兼容保留，固定表示应用时区中从 1 号开始的自然月。`PATCH /api/statistics/traffic/settings` 提交任一账期字段会返回 `400 billing_cycle_is_per_node`。
 
@@ -51,7 +51,7 @@ Dash 从 Node 上报的网卡计数器生成流量统计。原始入站和出站
 | `traffic_billing_start_day` | `1..31` |
 | `traffic_billing_anchor_date` | WHMCS 锚点 |
 | `traffic_billing_timezone` | IANA 时区 |
-| `traffic_direction_mode` | `default`、`out`、`both` 或 `max` |
+| `traffic_direction_mode` | `default`、`out`、`both`、`max` 或 `max_bucket_p95` |
 | `traffic_p95_enabled` | 是否为该节点计算 P95 |
 
 账期模式：
@@ -75,6 +75,7 @@ Dash 从 Node 上报的网卡计数器生成流量统计。原始入站和出站
 | `out` | 只使用出站 |
 | `both` | 入站 + 出站 |
 | `max` | 每项指标取入站和出站的较大值 |
+| `max_bucket_p95` | 总流量和峰值沿用 `max`。P95 使用每个有效五分钟时段中较高的入站或出站平均速率 |
 
 全局 `direction_mode` 是方向默认值。节点 `traffic_direction_mode=default` 时继承全局方向；其他值覆盖该节点。
 
@@ -128,7 +129,7 @@ P95 只在 `billing` 模式且节点启用 `traffic_p95_enabled` 时计算。至
 - `insufficient_samples`
 - `snapshot_without_p95`
 
-只有 `available` 时，P95 字段才不是 `null`。
+`p95_status` 为 `available` 时才返回 P95 数值。`max_bucket_p95` 模式省略 `selected_p95_direction`。旧月度快照可能只有入站和出站 P95，即使 `p95_status=available`，`selected_p95_bytes_per_sec` 也可能为 `null`。
 
 ## 游客访问
 

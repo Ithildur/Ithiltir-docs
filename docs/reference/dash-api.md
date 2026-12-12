@@ -175,7 +175,7 @@ Bearer 可选端点会把无效 Bearer 当作匿名请求。
 
 账期变更立即生效。Dash 会使该节点受影响的月度派生数据失效，并在后台修复仍位于网卡原始指标保留期内的数据。
 
-`traffic_direction_mode` 允许 `default`、`out`、`both` 和 `max`。`default` 继承全局统计方向，其他值覆盖该节点。
+`traffic_direction_mode` 允许 `default`、`out`、`both`、`max` 和 `max_bucket_p95`。`default` 继承全局统计方向，其他值覆盖该节点。
 
 `/api/admin/nodes/traffic-p95` 接受 `ids` 和 `enabled`。`enabled` 必填。`ids` 必须是非空正整数数组，不能重复，最多 10000 项。该命令先校验全部节点 ID，再在一个事务中更新 P95 开关。成功返回 `204`；任一节点不存在或已删除时返回 `404 not_found`，且不会更新任何节点。
 
@@ -203,6 +203,7 @@ Bearer 可选端点会把无效 Bearer 当作匿名请求。
 - `GET /api/statistics/traffic/monthly` 支持 `months` 和 `period`。`months` 必须在 `1..24`；`period=current` 从本账期开始，`period=previous` 从上账期开始，省略时为 `current`。响应字段 `includes_current` 在 `period=current` 时为 `true`，在 `period=previous` 时为 `false`。
 - 流量查询使用节点显式保存的账期。只有 `traffic_direction_mode=default` 继承全局统计方向。
 - 流量 summary、daily、monthly 响应保留原始 `in_*` 和 `out_*` 字段，并通过 `selected_bytes`、`selected_p95_bytes_per_sec`、`selected_peak_bytes_per_sec` 及其方向字段暴露当前计费视图。
+- `max_bucket_p95` 模式省略 `selected_p95_direction`。旧月度快照可能只有入站和出站 P95，即使 `p95_status=available`，`selected_p95_bytes_per_sec` 也可能为 `null`。
 - 客户端应使用 `data_complete`、`coverage_ratio`、`gap_count` 和 `reset_count` 展示完整性。废弃字段 `partial` 已删除。
 
 ## 当前节点指标
@@ -293,6 +294,12 @@ SMART 温度历史只来自后端确认的物理盘。虚拟盘和 RAID 设备�
 | `POST` | `/api/admin/system/themes/upload` | 上传主题 zip |
 | `POST` | `/api/admin/system/themes/{id}/apply` | 应用主题 |
 | `DELETE` | `/api/admin/system/themes/{id}` | 删除主题 |
+| `GET` | `/api/admin/system/theme-css` | 读取管理员自定义 CSS |
+| `PUT` | `/api/admin/system/theme-css` | 替换管理员自定义 CSS |
+
+主题上传使用 multipart 的 `file` 字段，ZIP 上限为 20 MiB，完整请求上限为 21 MiB，读写窗口最长 5 分钟。成功返回 `201` 和主题信息。列表和上传响应均包含 `format_version: 2` 及补齐默认值的 [`layout`](./theme-package.md)。非法主题包返回 `400 invalid_theme_package`。
+
+自定义 CSS 读写使用 `{"enabled":false,"css":""}`。两个字段均必填。CSS 上限 128 KiB，启用时不能仅包含空白。更新成功返回 `204`，无效字段返回 `400 invalid_fields`。
 
 系统设置包含 `history_guest_access_mode`、`dash_update_channel`、`dash_update_mode`、`logo_url`、`page_title`、`topbar_text`、`pve_guest_visible`、`pve_guest_names_visible`、`uptime_guest_visible`、`uptime_warning_sla` 和 `uptime_error_sla`。`PATCH` 接受局部更新；`PUT` 必须提交前六个字段。
 
@@ -307,6 +314,20 @@ SMART 温度历史只来自后端确认的物理盘。虚拟盘和 RAID 设备�
 `POST /api/admin/system/dash-update/run` 请求体包含 `action=update|reinstall`、`channel` 和 `lang`。当前客户端还应提交前次检查返回的 `target_version`、`expected_current_version` 和 `expected_install_revision`，形成不可变计划。旧客户端可以省略三者，由服务端在入队前重新检查。计划过期时任务以 `failure_code=install_changed` 失败，不会改选目标版本。成功启动返回 `202`；已有任务返回 `409`；当前版本执行普通更新返回 `409 dash_update_current`；更新器不可用返回 `503 dash_update_unavailable`。
 
 状态响应可能包含 `phase`、`failure_code` 和 `recovery_path`。`failure_code=recovery_required` 时必须以 root 执行 `dash update recover`。更新任务和事务持久化在 `$DASH_HOME/runtime/dash-update`，不会因 Dash 进程重启丢失。
+
+## 公开主题资源
+
+以下路径直接位于站点根目录，支持 `GET` 和 `HEAD`。浏览器通过 `/theme/runtime.json` 同时加载布局和样式，响应禁止缓存。
+
+| 路径 | 返回内容 |
+| --- | --- |
+| `/theme/runtime.json` | 当前主题的 `manifest` 和 `css`。已启用的管理员样式放在 `custom_css` 中。 |
+| `/theme/active.json` | 已解析的清单，默认主题返回 `404` |
+| `/theme/active.css` | 主题包 CSS，默认主题返回空样式 |
+| `/theme/preview/{id}.png` | 预览图 |
+| `/theme/assets/{id}.{sha256}.{filename}` | 包内图片，按内容摘要缓存一年 |
+
+使用默认主题或回退到默认主题时，运行时接口返回 `204`。若启用了管理员 CSS，返回 `200`，其中 `manifest` 为 `null`、`css` 为空字符串，另含 `custom_css`。存储读取失败返回 `503`。
 
 ## PVE 访问权限
 

@@ -5,7 +5,7 @@ title: Themes
 
 # Themes
 
-Theme package format v1 is frozen and deprecated but remains supported for upload, apply, and runtime use.
+Administrators choose the site theme in **System Settings → Skins**. Visitors can set the color mode and node layout in their own browser. See [Theme Development](../guides/theme-authoring.md) to create a package.
 
 ## Site branding
 
@@ -13,45 +13,45 @@ Open **System Settings → Site Brand** to change the logo, page title, or topba
 
 Upload an SVG, PNG, JPG, GIF, WebP, or ICO up to 512 KiB and save your changes. To restore the built-in logo, choose **Reset** next to the preview and save.
 
-## Package Layout
+## Install and switch
 
-A ZIP may contain only these regular root-level files:
+1. Select **Choose package** to upload a [v2 ZIP](../reference/theme-package.md). Click its thumbnail to enlarge the preview.
+2. Select **Apply skin**. Dash saves the ID in PostgreSQL. Newly opened pages use the selected theme.
+3. To update a theme, upload a package with the same ID. Failed validation leaves the existing package in place. Replacing the active package reloads its layout and styles in the admin page. Refresh other open pages to see the update.
+4. Switch away from a custom theme before deleting it. The default theme and built-in Operator cannot be deleted.
 
-```text
-theme.json
-tokens.css
-recipes.css
-preview.png
-README.md
+Custom packages live in `$DASH_HOME/themes/<id>/`. The default Linux directory is `/opt/Ithiltir-dash/themes`. Back up the entire directory including hidden files, along with PostgreSQL. Keep the original source files because installed image names include a content digest.
+
+## Visitor preferences
+
+The `theme` cookie stores the color mode. Open **Node layout** in the desktop header or mobile settings to override the view and details independently. Choose **Default** to clear an override. Flipping is available only in grid view.
+
+## Custom CSS
+
+Open **System Settings → Skins → Custom CSS** to edit and preview rules. Enable the stylesheet for all visitors and save. Dash loads it after the package styles. The setting persists across theme changes in `$DASH_HOME/themes/.overrides.json`. CSS is limited to 128 KiB.
+
+This rule changes the radius of the dashboard summary.
+
+```css
+[data-page="dashboard"] [data-slot="summary"] {
+  --card-radius: 12px;
+}
 ```
 
-Directories, symlinks, nested paths, duplicate names, and extra files are rejected. Limits are 20 MiB compressed, 50 MiB extracted, 20 MiB per entry, and 32 entries.
+Enable only trusted CSS. Rules are public and can request external images or hide login and admin controls. Recheck selectors that depend on DOM structure or Tailwind classes after upgrades.
 
-## Manifest
+## Recovery
 
-`theme.json` must be valid UTF-8, no larger than 64 KiB, contain one JSON object, and have no unknown fields. It requires all four skin fields:
+If a stylesheet blocks the controls, open this path directly on your Dash site.
 
-- `skin.admin.shell`: `sidebar` or `topbar`
-- `skin.admin.frame`: `layered` or `flat`
-- `skin.dashboard.summary`: `cards` or `strip`
-- `skin.dashboard.density`: `comfortable` or `compact`
+```text
+/admin?tab=system&system_tab=themes&safe-theme=1
+```
 
-There are no skin defaults. Text fields reject control characters. ID, name, version, author, and description have explicit format and length limits; see [Theme Package](../reference/theme-package.md).
+Recovery mode bypasses both stylesheets and the package layout for this page. It preserves the saved selection. Disable the problematic CSS or switch to the default theme, save, then exit recovery mode.
 
-## CSS
-
-`tokens.css` and `recipes.css` must be UTF-8, at most 1 MiB each, and may contain only custom-property declarations. Across both files, at most 1024 declarations are allowed. Property names are limited to 128 bytes and values to 4096 Unicode characters.
-
-At-rules, nested rules, normal CSS properties, `!important`, and resource-loading functions such as `url()`, `image-set()`, `-webkit-image-set()`, `src()`, and `expression()` are rejected, including escaped function names. Those words remain valid inside CSS strings.
-
-## Optional Files
-
-`preview.png` must fully decode as PNG and have dimensions from 1 to 4096 pixels. `README.md` must be UTF-8 and no larger than 256 KiB.
-
-## Installation and Fallback
-
-See [Theme Development](../guides/theme-authoring.md) for directory setup, CSS authoring, and packaging steps.
-
-Upload validation completes before an atomic install. Applying a theme updates its configured ID. If that package later becomes missing or invalid, the configured ID remains and the UI exposes a repairable `missing` or `broken` entry while runtime CSS falls back to the built-in default.
-
-`POST /api/admin/system/themes/upload` accepts a `file` part up to 20 MiB; the complete multipart body is limited to 21 MiB, with a five-minute read/write window. Root path `/theme-bootstrap.js` uses `Cache-Control: no-store`.
+| Symptom | Action |
+| --- | --- |
+| Package marked `missing` or `broken` | Dash keeps the selected ID and uses the default theme. Upload a valid package with the same ID or select another theme. |
+| The previous theme remains visible after saving | Reload the theme or refresh the page. No further upload is needed. |
+| `/theme/runtime.json` returns `503` | Check the Dash logs, theme directory permissions and custom CSS file. |

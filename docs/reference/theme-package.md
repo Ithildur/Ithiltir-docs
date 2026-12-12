@@ -4,96 +4,67 @@ slug: /Reference/ThemePackage
 
 # 主题包格式
 
-主题包是 ZIP。当前 `format_version=1` 已冻结并标记为 deprecated，仍保持兼容。
+Dash 仅支持 v2 ZIP。根目录直接放置 `theme.json` 和 `tokens.css`。请勿在外层套用主题目录。完整可打包示例见[主题开发](../guides/theme-authoring.md)。
 
-## 文件
-
-```text
-theme.json       # 必填
-tokens.css       # 必填
-recipes.css      # 可选
-preview.png      # 可选
-README.md        # 可选
-```
-
-只允许根目录下的普通文件。重复文件、额外路径和不支持的 entry 类型会被拒绝。
-
-## 限制
-
-| 项 | 限制 |
+| 路径 | 内容与限制 |
 | --- | --- |
-| archive | 20 MiB |
-| 解压总量 | 50 MiB |
-| 单文件 | 20 MiB |
-| entry | 32 |
-| `theme.json` | 有效 UTF-8，64 KiB |
-| 单个 CSS 文件 | 有效 UTF-8，1 MiB |
-| CSS 声明总数 | 1024 |
-| custom property 名 | 128 字节 |
-| custom property 值 | 4096 个 Unicode 字符 |
-| `README.md` | 有效 UTF-8，256 KiB |
-| `preview.png` | 完整有效 PNG，宽高 `1..4096` |
+| `theme.json` | 必填，单个 UTF-8 JSON 对象，最多 64 KiB |
+| `tokens.css` | 必填，至少一条自定义属性声明 |
+| `recipes.css` | 可选，组件样式变量 |
+| `assets/` | 可选，PNG、JPEG、WebP，单张最多 5 MiB，宽高各 1–4096 像素 |
+| `preview.png` | 可选，可完整解码的 PNG，宽高各 1–4096 像素 |
+| `README.md` | 可选，UTF-8，最多 256 KiB |
 
-## Manifest
+ZIP 最多 32 个条目，压缩包上限 20 MiB，解压总量上限 50 MiB，单文件上限 20 MiB。拒绝未知文件、符号链接、重复文件和 `assets/` 下的子目录。
+
+## 清单字段
 
 ```json
 {
-  "id": "operator-copy",
-  "name": "Operator Copy",
+  "format_version": 2,
+  "id": "tide",
+  "name": "Tide",
   "version": "1.0.0",
-  "author": "Team",
-  "description": "Compact operator skin.",
-  "skin": {
-    "admin": {
-      "shell": "topbar",
-      "frame": "flat"
-    },
-    "dashboard": {
-      "summary": "strip",
-      "density": "compact"
-    }
-  }
+  "layout": {}
 }
 ```
 
-Manifest 只接受一个 JSON object，不允许未知字段。
+- `format_version` 必须为数字 `2`。`version` 是作者维护的非空版本字符串。
+- `id` 匹配 `[a-z0-9][a-z0-9_-]{0,63}`，不得使用 `default` 或内置主题 ID。
+- `name` 和 `version` 必填，分别限 128 和 64 个 Unicode 字符。`author` 和 `description` 可选，分别限 128 和 2000 个字符。文本不允许控制字符，清单拒绝未知字段。
+- `layout` 必须是对象。空对象使用默认布局。下表省略 `layout.` 前缀。
 
-| 字段 | 约束 |
-| --- | --- |
-| `id` | `[a-z0-9][a-z0-9_-]{0,63}`；不能是 `default` 或内置 ID |
-| `name` | 必填，最多 128 个 Unicode 字符 |
-| `version` | 必填，最多 64 个 Unicode 字符 |
-| `author` | 最多 128 个 Unicode 字符 |
-| `description` | 最多 2000 个 Unicode 字符 |
+## 布局选项
 
-所有文本字段禁止控制字符。`skin.admin.shell`、`skin.admin.frame`、`skin.dashboard.summary` 和 `skin.dashboard.density` 必填；允许值见 [主题](../configuration/themes.md)。
+| 字段 | 可选值 | 默认值 |
+| --- | --- | --- |
+| `admin.navigation` | `sidebar`, `topbar` | `sidebar` |
+| `admin.frame` | `layered`, `flat` | `layered` |
+| `dashboard.navigation` | `topbar`, `floating`, `sidebar` | `topbar` |
+| `dashboard.width` | `contained`, `fluid` | `contained` |
+| `dashboard.summary` | `cards`, `strip`, `hidden` | `cards` |
+| `dashboard.density` | `comfortable`, `compact` | `comfortable` |
+| `dashboard.nodes.view` | `grid`, `list`, `table` | `grid` |
+| `dashboard.nodes.details` | `flip`, `expand`, `drawer`, `modal`, `page` | 网格 `flip`, 其他 `expand` |
+| `dashboard.nodes.metrics` | `ring`, `bar`, `number`, `trend` | 网格 `ring`, 其他 `bar` |
 
-## CSS
+- `dashboard.regions` 按数组顺序排列页面，必须有 `nodes`。省略 `summary` 可隐藏摘要。加入 `group-filter` 可单独摆放分组筛选。默认随摘要显示，隐藏摘要时移至节点上方。
+- `dashboard.nodes.regions` 按顺序控制卡片内容、列表字段和表格列，必须有 `identity`。可省略其他区域。默认页面顺序为 `summary`、`nodes`，节点内容顺序为 `identity`、`metrics`、`network`、`load`、`uptime`、`actions`。未知区域、重复区域以及在非网格中指定 `flip` 都会导致打包失败。
+- `page` 使用 `/?node=<id>` 显示当前可见的节点。`trend` 只记录组件挂载期间最近 24 次不同时间的采样。刷新页面或重新挂载后重新开始。
+- 在 `recipes.css` 用 `--dashboard-max-width` 调整 `contained` 宽度。窄屏下侧栏收为顶栏，表格按节点分行。
+- 访客可以在桌面顶栏的“节点布局”或手机设置中单独覆盖视图和详情方式。选择“跟随主题”恢复对应默认值。工作台始终预览主题本身。
 
-`tokens.css` 和 `recipes.css` 只允许受支持 selector 中的 CSS custom property。`tokens.css` 至少包含一条声明。
+## CSS 与资源
 
-允许 selector：
+两份 CSS 均使用 UTF-8，每份最多 1 MiB、1024 条声明。属性名最多 128 字节，值最多 4096 个 Unicode 字符。只在 `:root` 和 `:root.dark` 中声明自定义属性。
 
-```css
-:root {
-  --color-bg: #ffffff;
-}
+- `tokens.css` 支持 `--theme-*`、`--skin-font-sans`、`--radius-panel`、`--radius-control`、`--shadow-panel` 和 `--surface-blur`。私有变量使用 `--local-*`。
+- `recipes.css` 只接受[变量表](https://github.com/Ithildur/Ithiltir/blob/main/docs/theme-variables.md#recipescss)列出的组件属性。
+- 图片文件名匹配 `[a-z0-9][a-z0-9_-]{0,95}\.(png|jpg|jpeg|webp)`，扩展名与内容必须一致。使用 `theme-asset("sky.webp")` 引用 `assets/sky.webp`。缺少图片会导致打包失败。
+- 支持 `var()`、颜色、渐变、数学和滤镜等[允许的函数](https://github.com/Ithildur/Ithiltir/blob/main/internal/theme/css.go)。不支持普通属性、嵌套规则、任意选择器、at-rule、`!important`、`url()`、远程资源和脚本。
 
-:root.dark {
-  --color-bg: #111111;
-}
+## 迁移旧包
 
-:root[data-theme='operator-copy'] {
-  --color-accent: #3b82f6;
-}
-```
+只支持 v2。旧清单将 `skin` 改为 `layout`，其中的 `admin.shell` 改为 `admin.navigation`。v1 包还需添加 `"format_version": 2`，去掉选择器上的 `[data-theme=…]`，把组件变量移至 `recipes.css`。用原 ID 重新打包上传。未迁移的已选主题会显示为损坏，页面回退到默认主题。服务不会自动删除旧文件。
 
-禁止 at-rule、嵌套 block、普通属性、`!important` 和可加载资源的函数。解析器会处理 CSS 字符串、转义、括号和函数 token。
-
-## 打包命令
-
-```bash
-dash pack-theme -src ./operator-copy -out operator-copy.zip
-```
-
-输出使用固定时间戳，输入内容相同时可得到稳定 ZIP。
+上传和恢复操作见[主题配置](../configuration/themes.md)。
