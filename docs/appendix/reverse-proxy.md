@@ -4,15 +4,8 @@ slug: /Appendix/ReverseProxy
 
 # 反向代理
 
-该页面保留用于兼容旧链接。反向代理的权威文档已经合并到 [安装部署 / 反向代理](../installation/reverse-proxy.md)。
+Dash 使用 HTTPS 根地址。将 `/`、`/api`、`/theme` 和 `/deploy` 转发到同一个 Dash 实例。
 
-请使用新页面中的 Nginx、Caddy、`app.public_url` 和 `trusted_proxies` 配置说明。
-
-## 核心约束
-
-- 生产环境使用域名 + HTTPS + Nginx/Caddy 反向代理。
-- Dash 只支持同源根路径部署，不支持 `/dash` 这类 URL 子路径。
-- `/api`、`/theme`、`/deploy` 和 `/` 必须转发到同一个 Dash 后端。
-- `http://IP:端口` 用于临时验证或受控内网测试。
-
-完整配置见 [反向代理](../installation/reverse-proxy.md)。
+- [Nginx 配置](../installation/reverse-proxy.md#nginx-示例)
+- [Caddy 配置](../installation/reverse-proxy.md#caddy-示例)
+- [设置公开地址和可信代理](../installation/reverse-proxy.md)

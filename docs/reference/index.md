@@ -1,10 +1,9 @@
 ---
 slug: /Reference
+hide_table_of_contents: true
 ---
 
 # 参考总览
-
-参考文档记录稳定契约：命令、路径、字段、错误语义、数据结构和文件布局。部署和运维步骤分别见 [安装部署](../installation/index.md) 和 [运维](../operations/index.md)；配置说明见 [配置总览](../configuration/index.md)；二次开发见 [开发指南](../guides/index.md)。
 
 <div className="guideDirectory">
 
@@ -33,15 +32,15 @@ slug: /Reference
 
 - [运行时指标结构](./metrics-schema.md)
 - [磁盘结构](./disk-schema.md)
-- [主题包格式](./theme-package.md)
 
 </section>
 
 <section>
 
-## 部署参考
+## 文件与主题
 
 - [文件系统布局](./filesystem.md)
+- [主题包格式](./theme-package.md)
 
 </section>
 

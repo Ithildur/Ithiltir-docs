@@ -5,7 +5,7 @@ title: Theme Package
 
 # Theme Package Format
 
-Dash accepts v2 ZIP files only. Put `theme.json` and `tokens.css` directly at the archive root. Omit the enclosing directory. See [Theme Development](../guides/theme-authoring.md) for a complete example.
+Dash accepts v2 ZIP files with `theme.json` and `tokens.css` at the archive root. See [Theme Development](../guides/theme-authoring.md) for a complete example.
 
 | Path | Contents and limits |
 | --- | --- |

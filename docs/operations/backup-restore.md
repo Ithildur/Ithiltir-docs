@@ -4,26 +4,22 @@ slug: /Operations/BackupRestore
 
 # 备份和恢复
 
-Ithiltir 没有内置备份服务。生产部署必须用数据库和文件级备份组合。
+升级或迁移前，分别备份 PostgreSQL 和 Dash 文件。更新器不备份数据库。
 
-## 必备备份
+## 备份数据库和文件 {/* #必备备份 */}
 
-Dash 主控端：
-
-```text
-/opt/Ithiltir-dash/configs/config.local.yaml
-/opt/Ithiltir-dash/configs/notify-config.key
-/opt/Ithiltir-dash/themes
-/opt/Ithiltir-dash/install_id
-```
-
-PostgreSQL：
+将 `ithiltir` 换成实际数据库名。配置归档包含整个 `themes/` 目录，包括保存全站 CSS 的 `.overrides.json`。
 
 ```bash
-pg_dump -Fc -d <db_name> -f ithiltir-$(date +%Y%m%d%H%M%S).dump
+stamp=$(date +%Y%m%d%H%M%S)
+pg_dump -Fc -d ithiltir -f "ithiltir-$stamp.dump"
+tar -C /opt/Ithiltir-dash -czf "ithiltir-config-$stamp.tar.gz" \
+  configs/config.local.yaml themes install_id
 ```
 
-节点：
+将 `/opt/Ithiltir-dash/configs/notify-config.key` 与数据库备份分开保存。没有匹配的密钥，无法恢复 Telegram、SMTP 或 Webhook 凭据。
+
+在每台节点上备份对应的上报配置文件。
 
 ```text
 /var/lib/ithiltir-node/report.yaml
@@ -36,8 +32,6 @@ Redis 可选。Redis 丢失会影响在线会话和前台缓存，但持久化�
 
 如果业务要求会话在 Redis 故障后继续有效，可以按 Redis 自身机制备份 RDB/AOF。
 
-`notify-config.key` 必须与 PostgreSQL 备份分开保存。没有匹配密钥的数据库备份无法恢复 Telegram、SMTP 或 Webhook 凭据。
-
 ## 恢复 Dash
 
 1. 安装同版本或兼容版本发布包。
@@ -47,21 +41,21 @@ Redis 可选。Redis 丢失会影响在线会话和前台缓存，但持久化�
 systemctl stop dash.service
 ```
 
-3. 恢复配置、通知密钥、主题和 `install_id`：
+3. 在空目录解压配置归档，把匹配的 `notify-config.key` 放在该目录中。恢复文件并设置权限。
 
 ```bash
-cp config.local.yaml /opt/Ithiltir-dash/configs/config.local.yaml
+cp configs/config.local.yaml /opt/Ithiltir-dash/configs/config.local.yaml
 cp notify-config.key /opt/Ithiltir-dash/configs/notify-config.key
-cp -a themes /opt/Ithiltir-dash/themes
+cp -a themes/. /opt/Ithiltir-dash/themes/
 cp install_id /opt/Ithiltir-dash/install_id
 chmod 0600 /opt/Ithiltir-dash/configs/config.local.yaml
 chmod 0600 /opt/Ithiltir-dash/configs/notify-config.key
 ```
 
-4. 恢复 PostgreSQL：
+4. 将 `ithiltir` 和 `YYYYMMDDhhmmss` 替换为目标数据库名和备份时间戳。`--clean` 会先删除即将恢复的数据库对象。
 
 ```bash
-pg_restore -d <db_name> --clean --if-exists ithiltir.dump
+pg_restore -d ithiltir --clean --if-exists ithiltir-YYYYMMDDhhmmss.dump
 ```
 
 5. 执行迁移：
@@ -99,11 +93,4 @@ Start-Service ithiltir-node
 
 ## 升级前备份
 
-升级前至少备份：
-
-- PostgreSQL dump。
-- `/opt/Ithiltir-dash/configs/config.local.yaml`。
-- `/opt/Ithiltir-dash/configs/notify-config.key`。
-- `/opt/Ithiltir-dash/themes`。
-
-更新脚本会备份安装目录，但不包含数据库备份。
+升级前保存数据库和文件备份，并核对[目标版本的迁移要求](../installation/upgrade.md)。Dash 启动时要求数据库结构与二进制版本一致。

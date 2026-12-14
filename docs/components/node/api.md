@@ -4,8 +4,6 @@ slug: /Node/API
 
 # 节点 HTTP API
 
-本文档定义 Ithiltir-node 与 Dash 之间的线协议，以及本地模式提供的本地接口。
-
 ## HTTP 接口
 
 `/api/node/*` 是 Dash 提供的接口。Ithiltir-node 在 Push 模式调用这些接口，本身不提供这些路径。

@@ -4,8 +4,6 @@ slug: /Developer/Build
 
 # 构建
 
-本文记录稳定构建入口。临时开发命令不纳入发布流程。
-
 ## Dash 前端
 
 ```bash
@@ -105,18 +103,24 @@ build/
 
 ## 检查
 
-常用检查：
+在 Dash 仓库根目录检查后端和前端。
 
 ```bash
 go test ./...
-cd web && bun run lint
-cd web && bun run typecheck
-cd web && bun run build
+cd web
+bun run lint
+bun run typecheck
+bun run build
 ```
 
 发布检查还必须构建目标发布包，并验证 manifest、7 个内置 Node/runner 资产、前端入口和安装/更新脚本均存在且非空。
 
-文档构建不要求先运行测试。代码变更涉及公共契约、状态机、错误路径、并发、序列化或历史 bug 区域时，应补充对应测试。
+在 Ithiltir-docs 仓库根目录使用 Node.js 24 构建中英文文档。
+
+```bash
+npm ci
+npm run build
+```
 
 ## PVE 发布资产
 

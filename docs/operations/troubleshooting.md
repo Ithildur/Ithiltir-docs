@@ -4,31 +4,21 @@ slug: /Operations/Troubleshooting
 
 # 排错
 
-按请求路径定位问题：Dash 启动、反向代理、节点上报、历史数据、流量统计和 Windows 更新分别排查。
-
 ## Dash 无法启动
-
-查看最近日志：
 
 ```bash
 journalctl -u dash.service -n 200 --no-pager
 ```
 
-常见原因：
+| 日志指向 | 检查项 |
+| --- | --- |
+| 配置加载 | 文件路径、`app.listen` 和 `app.public_url`。公开地址不能带路径前缀 |
+| 认证 | `auth.jwt_signing_key` 和服务环境变量 `monitor_dash_pwd` 是否符合[格式要求](../configuration/security.md) |
+| PostgreSQL | 数据库连接、TimescaleDB 扩展、`goose_db_version` 与二进制的版本是否匹配 |
+| 通知凭据 | `notify-config.key` 是否存在、权限是否正确、是否与数据库密文匹配 |
+| Redis | 连接地址、版本（至少 6.2.0）及 `PING`、`INFO server` 权限 |
 
-- 配置文件没有被找到。
-- 缺少 `app.listen`。
-- 缺少 `app.public_url`。
-- `app.public_url` 带路径前缀。
-- 缺少 `auth.jwt_signing_key`。
-- `monitor_dash_pwd` 未设置或包含非法字符。
-- PostgreSQL 连接失败。
-- PostgreSQL `goose_db_version` 与二进制不一致。
-- `notify-config.key` 缺失、权限错误或与数据库密文不匹配。
-- Redis 连接失败、账号无权执行 `PING`/`INFO server`，或版本低于 6.2.0。
-- TimescaleDB 不可用。
-
-手工验证迁移：
+数据库结构落后于当前二进制时，执行迁移。若数据库结构更新，不能启动旧二进制或降级数据库。
 
 ```bash
 env DASH_HOME=/opt/Ithiltir-dash \
@@ -46,8 +36,6 @@ env DASH_HOME=/opt/Ithiltir-dash \
 ```
 
 Redis 使用密码时，将密码写入不带换行符、仅所有者可读的临时文件，并增加 `--password-file <path>`。该命令不会读取 Dash 配置文件。
-
-正常启动要求 schema 与二进制完全一致。Schema 落后时执行迁移；schema 超前时不得启动旧二进制或降级数据库。
 
 ## Dash 更新要求恢复
 
@@ -101,18 +89,11 @@ journalctl -u ithiltir-node.service -n 200 --no-pager
 curl -i https://dash.example.com/api/node/identity -H 'X-Node-Secret: <secret>' -d '{}'
 ```
 
-常见原因：
-
-- secret 不匹配。
-- target URL 不是 `/api/node/metrics`。
-- `app.public_url` 不可从节点访问。
-- HTTPS 证书问题。
-- 反向代理没有转发 `/api/node/*`。
-- 系统时间不同步。
+若身份请求失败，核对节点密钥、`app.public_url` 的可达性和代理对 `/api/node/*` 的转发。TLS 报错时检查证书和系统时间。身份请求成功后，确认 `report list` 中的目标路径是 `/api/node/metrics`。
 
 ## `/metrics` 返回 503
 
-本地模式首次采样前正常可能返回 `503`。等待一轮采样。
+本地模式在首次采样前返回 `503`。等待一个采集周期后重试。
 
 ```bash
 ./node local 127.0.0.1 9100 --debug

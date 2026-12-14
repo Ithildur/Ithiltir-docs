@@ -4,7 +4,7 @@ slug: /Install/Upgrade
 
 # 升级
 
-Ithiltir 有两类升级：Dash 升级和 Node 升级。Dash 数据库迁移只支持前向演进。
+Dash 数据库迁移只支持向前升级。先[备份数据](../operations/backup-restore.md)，核对当前版本到目标版本之间的变更，再执行 [Dash 更新命令](#dash-更新命令)。[Node 可单独升级](#node-升级)。
 
 ## 从 0.4.1 升级到 0.4.2
 

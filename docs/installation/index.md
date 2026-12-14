@@ -4,81 +4,24 @@ slug: /Install
 
 # 安装部署总览
 
-Ithiltir 的部署对象有两个：Dash 主控端和 Ithiltir-node 节点端。Dash 必须先可用，节点脚本和节点二进制都由 Dash 的 `/deploy` 分发。
+只监控一台主机可以直接运行 [Node 本地模式](../components/node/local.md)。集中监控时先安装一个 Dash 实例，再从管理台获取每台节点的部署命令。
 
 ## 选择部署路径
 
-| 路径 | 适用场景 | 入口 |
-| --- | --- | --- |
-| 快速验证 | 安装 Dash 并确认第一台节点上报 | [快速开始](../get-started/quick-start.md) |
-| 标准生产 | Dash、PostgreSQL（含 TimescaleDB）和 Redis 同机运行，本机反向代理提供 HTTPS 入口 | [单机生产部署](./all-in-one.md) · [上线检查](./production-deployment.md) |
-| 源码验证 | 开发、排错、验证配置 | [源码开发环境](../guides/source-development.md) |
-| PVE 虚拟机 | QEMU VM 快照、Guest Agent IP 和历史查询 | [PVE 监控](./pve.md) |
-
-## 部署顺序
-
-1. 确认 Linux 架构和服务管理方式。systemd 使用服务模式；没有 systemd 时显式选择 `--service-manager=none`。
-2. 下载并解压 Dash 发布包。
-3. 执行 `install_dash_linux.sh`。
-4. 按提示配置 `app.public_url`、数据库、Redis、管理员密码和反向代理信任网段。
-5. 让安装脚本执行数据库迁移并启动 `dash.service`。
-6. 配置反向代理，确认 `/api`、`/theme`、`/deploy` 和 `/` 同源可访问。
-7. 在管理台创建节点。
-8. 用 Dash 提供的安装脚本安装节点。
-
-发布包安装脚本会检测 PostgreSQL 16+、TimescaleDB 和 Redis。缺失或版本不满足时，脚本会按发行版使用系统包管理器处理，必要时提示源码安装 Redis。Debian/Ubuntu 等 `apt-get` 系统不需要提前手工安装这些依赖。
-
-浏览器和节点访问 `https://dash.example.com/`，Nginx 或 Caddy 将请求转发到本机 Dash（例如 `127.0.0.1:8080`）。直接访问 `http://IP:端口` 适用于临时验证。
-
-## 部署边界
-
-| 边界 | 约束 |
+| 目标 | 步骤 |
 | --- | --- |
-| Dash | 单实例运行，不支持多个 Dash 同时写同一套状态 |
-| PostgreSQL | 保存节点、指标、流量、告警、设置和主题元数据 |
-| Redis | 保存管理员会话和可丢弃的前台缓存 |
-| 反向代理 | 从同一域名根路径转发到本机 Dash |
-| 节点 | 通过 Push 模式访问 Dash 的 `/api/node/*` |
+| 首次接入 Linux 节点 | [快速开始](../get-started/quick-start.md) |
+| 在同一台主机部署 Dash、PostgreSQL、TimescaleDB 和 Redis | [单机生产部署](./all-in-one.md) · [上线检查](./production-deployment.md) |
+| 安装指定版本或手工管理服务 | [运行要求](./requirements.md) · [安装 Dash](./dash-linux.md) |
+| 更新已有实例 | [升级 Dash](./upgrade.md) |
+| 本地开发 | [从源码运行](../guides/source-development.md) |
 
 ## 网络路径
 
-Dash 对浏览器和节点公开：
+将 `app.public_url` 设为 HTTPS 根地址，如 `https://dash.example.com`。用 [Nginx 或 Caddy](./reverse-proxy.md) 将 `/`、`/api`、`/theme` 和 `/deploy` 同源转发到 Dash。不支持 `/dash` 这样的路径前缀。
 
-```text
-https://dash.example.com/
-https://dash.example.com/api
-https://dash.example.com/theme
-https://dash.example.com/deploy
-```
+节点从 `/deploy` 下载安装脚本和二进制文件，向 `/api/node/metrics` 上报指标，向 `/api/node/static` 发送主机信息。节点主动连接 Dash，无需向 Dash 开放入站端口。
 
-节点默认向：
+## 接入节点
 
-```text
-https://dash.example.com/api/node/metrics
-```
-
-上报指标。静态信息会发送到同级：
-
-```text
-https://dash.example.com/api/node/static
-```
-
-## 关键限制
-
-- `app.public_url` 必须是根路径 URL，不能带 `/dash` 这类路径前缀。
-- 生产环境 `app.public_url` 使用 HTTPS 域名。
-- 反向代理保持同源路径；跨域后端地址需要同时配置 CORS、cookie 和 CSRF 策略。
-- 节点 secret 仅用于 `/api/node/*`，不得放入浏览器代码。
-- Dash 是单实例应用，不能多进程同时写同一个数据库。
-- `--no-redis` 使会话和前台缓存改用进程内存，重启后丢失。告警 pending/cooldown 和 MTProto 登录态在两种模式下都不持久化。
-
-## 相关文档
-
-- [运行要求](./requirements.md)
-- [安装 Dash](./dash-linux.md)
-- [节点批量接入](./node-rollout.md)
-- [安装 Linux 节点](./node-linux.md)
-- [反向代理](./reverse-proxy.md)
-- [升级](./upgrade.md)
-- [生产部署检查清单](./production-deployment.md)
-- [单机生产部署](./all-in-one.md)
+按系统选择 [Linux](./node-linux.md)、[macOS](./node-macos.md) 或 [Windows](./node-windows.md) 安装脚本。[批量接入](./node-rollout.md)时每台主机使用独立密钥。采集 Proxmox VE 虚拟机信息还需配置 [PVE 监控](./pve.md)。

@@ -4,44 +4,18 @@ slug: /Install/ReverseProxy
 
 # 反向代理
 
-生产环境使用域名 + HTTPS + 反向代理部署 Dash。Dash 要求同源根路径部署，反向代理将 `/api`、`/theme`、`/deploy` 和 `/` 转发到同一个 Dash 后端。
+在同一个 HTTPS 域名下，将 `/`、`/api`、`/theme` 和 `/deploy` 转发到同一 Dash 实例。使用 gRPC 或 PVE 历史查询时，还要转发 `/ithiltir.node.v1.Node/`。
 
-浏览器请求默认保持同源。跨域后端地址需要同时配置 CORS、cookie 和 CSRF 策略。
-
-`http://IP:端口` 适用于本机验证、短期内网测试或故障排查，不作为生产公开入口。
-
-## 正确形态
-
-```text
-https://dash.example.com/
-https://dash.example.com/api
-https://dash.example.com/theme
-https://dash.example.com/deploy
-```
-
-配置：
+## 公开地址 {/* #正确形态 */}
 
 ```yaml
 app:
   public_url: "https://dash.example.com"
 ```
 
-## 不支持的形态
+`app.public_url` 必须指向域名根路径。`https://example.com/dash/` 无法通过校验。`http://IP:端口` 仅用于本机验证、临时内网测试或排错。
 
-生产环境不使用：
-
-```text
-http://10.0.0.2:8080/
-```
-
-子路径部署：
-
-```text
-https://example.com/dash/
-https://example.com/dash/api
-```
-
-子路径部署会被 `app.public_url` 校验拒绝。
+浏览器默认同源请求。跨域访问后端需同时配置 CORS、Cookie 和 CSRF 策略。
 
 ## Nginx 示例
 

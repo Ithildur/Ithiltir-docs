@@ -5,7 +5,7 @@ title: Upgrade
 
 # Upgrade
 
-Dash database migrations are forward-only. Node updates use a separate lifecycle.
+Dash migrations are forward-only. [Back up your data](../operations/backup-restore.md) and review changes between the installed and target releases before running the [Dash update commands](#dash-update-commands). [Node upgrades](#node-upgrade) are independent.
 
 ## Upgrading from 0.4.1 to 0.4.2
 

@@ -4,30 +4,13 @@ slug: /Config/Security
 
 # 安全配置
 
-Ithiltir 的安全边界主要是管理员认证、节点 secret、同源部署和系统服务权限。
-
 ## 管理员密码
 
-管理员密码来自环境变量：
+Dash 只从环境变量 `monitor_dash_pwd` 读取管理员密码。发布包安装器将它写入 systemd 服务环境。轮换密码后重启 Dash。
 
-```bash
-monitor_dash_pwd
-```
-
-该值不写入 YAML。发布包安装脚本会把它写入 systemd unit 的环境变量。
-
-要求：
-
-- 至少 8 个可见 ASCII 字符。
-- 不得包含空白字符。
-- 不与节点 secret 或数据库密码复用。
-- 不写入 Git、公开文档或前端代码。
-
-轮换管理员密码后重启 Dash。
+密码至少 8 个可见 ASCII 字符，不能包含空白。不得与节点密钥或数据库密码复用，也不得写入 Git、公开文档或前端代码。
 
 ## JWT 签名密钥
-
-配置：
 
 ```yaml
 auth:
@@ -53,21 +36,9 @@ $DASH_HOME/configs/notify-config.key
 
 ## 节点 secret
 
-节点 secret 只用于：
+每台节点使用独立密钥，去除首尾空白后须为 8～128 个 Unicode 字符。Node 通过 `X-Node-Secret` 验证身份、上报数据和下载[受保护的安装资源](../components/dash/deploy.md)。密钥不得出现在本地页面、浏览器代码、公开配置或日志中。
 
-```text
-X-Node-Secret: <secret>
-```
-
-作用范围：
-
-- `/api/node/identity`
-- `/api/node/metrics`
-- `/api/node/static`
-
-节点 secret 不应出现在本地页面、浏览器代码、公开配置或日志中。
-
-每个节点使用独立 secret。secret 在 trim 后必须包含 8～128 个 Unicode 字符。轮换时先在 Dash 更新节点 secret，再更新节点本机 `report.yaml` 并重启节点服务。
+轮换时先在 Dash 更新节点密钥，再更新节点本机的 `report.yaml` 并重启节点服务。
 
 ## HTTPS
 

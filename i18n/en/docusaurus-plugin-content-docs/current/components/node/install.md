@@ -5,10 +5,8 @@ title: Node Install
 
 # Install Node
 
-Choose the installation guide for the Node platform:
+Create a node in the Dash admin console and copy the deployment command for its operating system.
 
 - [Linux](../../installation/node-linux.md)
 - [macOS](../../installation/node-macos.md)
 - [Windows](../../installation/node-windows.md)
-
-This path remains available for compatibility with existing links.

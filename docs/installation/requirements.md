@@ -16,7 +16,7 @@ slug: /Install/Requirements
 | 磁盘 | 推荐 SSD/NVMe，最小 40 GB 起步 |
 | 时间同步 | 必须启用 NTP/chrony/systemd-timesyncd |
 
-这些是运行时依赖，不等于安装前都要手工准备。发布包安装脚本会先检测，再按需安装或复用。
+安装器优先复用满足要求的依赖，缺失时按发行版安装。
 
 ## Linux 安装脚本支持范围
 

@@ -4,32 +4,27 @@ slug: /Guides/SourceDevelopment
 
 # 源码开发环境
 
-源码运行用于开发、配置验证和问题排查。生产部署使用发布包。
-
-源码路径不会调用发布包安装脚本。数据库、TimescaleDB、Redis、Go 和 Bun 都由操作者自己准备。
+使用 Go 1.27.3+，前端使用 Bun 1.3.11。先准备 PostgreSQL 16+ 和对应版本的 TimescaleDB。默认还需要 Redis 6.2.0+，本地调试可用 `--no-redis`。
 
 ## Dash 源码运行
 
-准备配置：
+在 Dash 仓库根目录复制配置模板，设置管理员密码。密码至少 8 个可见 ASCII 字符，不能包含空白。
 
 ```bash
 cp configs/config.example.yaml config.local.yaml
 export monitor_dash_pwd='<password>'
 ```
 
-执行迁移：
+编辑 `config.local.yaml`，核对 `app.listen`、`app.public_url`、数据库连接和 `redis.addr`。公开地址必须是根路径 URL。`auth.jwt_signing_key` 至少 32 字节，首尾不得有空白。完整字段见 [Dash 配置](../configuration/dash.md)。
+
+在仓库根目录执行迁移，再启动 Dash。
 
 ```bash
 go run ./cmd/dash migrate -config config.local.yaml
-```
-
-启动：
-
-```bash
 go run ./cmd/dash -debug
 ```
 
-不用 Redis 的本地试用：
+本地不运行 Redis 时，改用以下启动命令。
 
 ```bash
 go run ./cmd/dash -debug --no-redis
@@ -41,6 +36,7 @@ go run ./cmd/dash -debug --no-redis
 
 ```bash
 cd web
+bun install --frozen-lockfile
 FRONT_TEST_API=http://127.0.0.1:8080 bun run dev
 ```
 
@@ -76,21 +72,4 @@ Push 模式：
 
 ## 手工构建
 
-Dash 发布包：
-
-```bash
-bash scripts/package.sh \
-  --version 1.2.3 \
-  --node-version 1.2.3 \
-  -o release \
-  -t linux/amd64 \
-  --tar-gz
-```
-
-节点：
-
-```bash
-./scripts/build.sh --version 1.2.3
-```
-
-更多构建信息见 [构建](./build.md)。
+[构建指南](./build.md)列出了 Dash 发布包和 Ithiltir-node 的构建命令。手工部署时需自行配置服务、日志轮转、反向代理、TLS 和备份。

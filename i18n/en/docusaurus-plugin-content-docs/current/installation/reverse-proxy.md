@@ -5,44 +5,18 @@ title: Reverse Proxy
 
 # Reverse Proxy
 
-Production deployments should use a domain + HTTPS + reverse proxy. Dash requires same-origin root-path deployment, and the proxy must forward `/api`, `/theme`, `/deploy`, and `/` to the same Dash backend.
+Forward `/`, `/api`, `/theme` and `/deploy` on one HTTPS domain to the same Dash instance. For gRPC or PVE history queries, also forward `/ithiltir.node.v1.Node/`.
 
-Browser requests are same-origin by default. Cross-origin backend addresses require CORS, cookie, and CSRF policies to be configured together.
-
-Direct `http://IP:port` exposure is not the recommended production shape. Use it only for local validation, short-lived internal testing, or troubleshooting.
-
-## Correct Shape
-
-```text
-https://dash.example.com/
-https://dash.example.com/api
-https://dash.example.com/theme
-https://dash.example.com/deploy
-```
-
-Config:
+## Public URL {/* #correct-shape */}
 
 ```yaml
 app:
   public_url: "https://dash.example.com"
 ```
 
-## Wrong Shapes
+Set `app.public_url` to the domain root. A subpath such as `https://example.com/dash/` fails validation. Reserve `http://IP:port` for local checks, temporary internal tests and troubleshooting.
 
-Not recommended for formal deployment:
-
-```text
-http://10.0.0.2:8080/
-```
-
-Wrong subpath deployment:
-
-```text
-https://example.com/dash/
-https://example.com/dash/api
-```
-
-This subpath deployment is rejected by `app.public_url` validation.
+Browser requests use the same origin by default. Cross-origin deployments require matching CORS, cookie and CSRF policies.
 
 ## Nginx Example
 

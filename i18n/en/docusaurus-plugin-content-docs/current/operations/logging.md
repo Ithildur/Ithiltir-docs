@@ -26,7 +26,7 @@ app:
 
 `APP_LOG_LEVEL` and `APP_LOG_FORMAT` override those fields. `-debug` raises the runtime level to debug. HTTP access logs are emitted only at debug level or with `-debug`.
 
-Useful checks:
+Check the service and installed versions.
 
 ```bash
 systemctl status dash.service
@@ -52,10 +52,6 @@ rc-service ithiltir-node restart
 
 OpenRC uses `/opt/node/run_node_openrc.sh`, `supervise-daemon`, and root's BusyBox crontab for SMART/LVM collectors.
 
-## Dash Update State
-
-Jobs and transactions are stored under `$DASH_HOME/runtime/dash-update`. Admin status exposes `phase`, `failure_code`, `recovery_path`, and `log_tail`. Use `dash update recover` instead of deleting transaction files.
-
 macOS LaunchDaemon:
 
 ```bash
@@ -70,6 +66,10 @@ Get-Service ithiltir-node
 ```
 
 Windows runner and service events are written to Windows Event Viewer.
+
+## Dash Update State
+
+Jobs and transactions are stored under `$DASH_HOME/runtime/dash-update`. Admin status exposes `phase`, `failure_code`, `recovery_path`, and `log_tail`. Use `dash update recover` instead of deleting transaction files.
 
 ## Version Status
 

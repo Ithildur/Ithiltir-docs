@@ -5,20 +5,27 @@ title: Source Development
 
 # Source Development
 
-Source runs are intended for development, configuration validation, and troubleshooting. Use release packages for production deployments.
-
-The source path does not invoke the release installer. Provide PostgreSQL, TimescaleDB, Redis, Go, and Bun yourself.
+Use Go 1.27.3+ for Dash and Bun 1.3.11 for the frontend. Prepare PostgreSQL 16+ and a matching TimescaleDB extension. Redis 6.2.0+ is the default. For local development you can use `--no-redis`.
 
 ## Run Dash from Source
+
+Copy the configuration template in the Dash repository root. Set an admin password of at least eight visible ASCII characters without whitespace.
 
 ```bash
 cp configs/config.example.yaml config.local.yaml
 export monitor_dash_pwd='<password>'
+```
+
+Edit `config.local.yaml`. Check `app.listen`, `app.public_url`, database connection settings and `redis.addr`. Use a root URL for the public address and at least 32 bytes without surrounding whitespace for `auth.jwt_signing_key`. See [Dash configuration](../configuration/dash.md) for all fields.
+
+Run migrations and start Dash.
+
+```bash
 go run ./cmd/dash migrate -config config.local.yaml
 go run ./cmd/dash -debug
 ```
 
-For local use without Redis:
+To start without Redis, use this command after migration.
 
 ```bash
 go run ./cmd/dash -debug --no-redis
@@ -26,10 +33,11 @@ go run ./cmd/dash -debug --no-redis
 
 With `--no-redis`, admin sessions and frontend caches are process-local and disappear on restart. Alert pending/cooldown state and MTProto login state are process-local in both modes; open alert events and notification outbox rows persist in PostgreSQL.
 
-Frontend development server:
+## Frontend development
 
 ```bash
 cd web
+bun install --frozen-lockfile
 FRONT_TEST_API=http://127.0.0.1:8080 bun run dev
 ```
 
@@ -65,25 +73,4 @@ Require HTTPS:
 
 ## Build Release Packages
 
-Dash package:
-
-```bash
-bash scripts/package.sh \
-  --version 1.2.3 \
-  --node-version 1.2.3 \
-  -o release \
-  -t linux/amd64 \
-  --tar-gz
-```
-
-Node build:
-
-```bash
-./scripts/build.sh --version 1.2.3
-```
-
-See [Build](./build.md) for complete build entry points.
-
-## Manual Service Boundary
-
-Manual installs must provide their own service units, log rotation, reverse proxy, TLS, and backups.
+See [Build](./build.md) for Dash and Ithiltir-node packaging commands. For manual deployments, configure service units, log rotation, a reverse proxy, TLS and backups.

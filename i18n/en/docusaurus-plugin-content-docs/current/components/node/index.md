@@ -5,10 +5,7 @@ title: Node Overview
 
 # Node Overview
 
-Ithiltir-node is the node metrics collector. It has two modes:
-
-- `local`: serves a local node page and local API.
-- `push`: reports to Dash and keeps local cached results.
+Ithiltir-node serves a dashboard and read-only API in [local mode](./local.md). In [push mode](./push.md), it caches samples locally and sends them to Dash.
 
 ## Local Mode
 
@@ -53,12 +50,5 @@ Ithiltir-node is the node metrics collector. It has two modes:
 
 ## Related
 
-- [Node Rollout](../../installation/node-rollout.md)
-- [Install Linux Node](../../installation/node-linux.md)
-- [Install macOS Node](../../installation/node-macos.md)
-- [Install Windows Node](../../installation/node-windows.md)
-- [Local Mode](./local.md)
-- [Push Mode](./push.md)
-- [Node Report Protocol](../../reference/node-protocol.md)
-- [Runtime Metrics Schema](../../reference/metrics-schema.md)
-- [Disk Schema](../../reference/disk-schema.md)
+- [Enrollment](../../installation/node-rollout.md) · [Linux](../../installation/node-linux.md) · [macOS](../../installation/node-macos.md) · [Windows](../../installation/node-windows.md)
+- [Reporting protocol](../../reference/node-protocol.md) · [Metrics](../../reference/metrics-schema.md) · [Disk schema](../../reference/disk-schema.md)

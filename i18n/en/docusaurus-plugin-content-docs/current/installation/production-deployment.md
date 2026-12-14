@@ -5,213 +5,75 @@ title: Production Deployment Checklist
 
 # Production Deployment Checklist
 
-After [deploying on a single host](./all-in-one.md), verify local services, HTTPS ingress, node reporting, and backups.
-
-## Version and Platform
-
-Confirm deployment targets:
-
-- Dash: Linux amd64 or Linux arm64 release package.
-- Linux node: amd64 or arm64.
-- macOS node: arm64.
-- Windows node: amd64 or arm64, managed by the runner.
-
-Confirm runtime dependencies:
-
-- PostgreSQL 16+.
-- TimescaleDB.
-- Redis.
-- systemd Linux distribution, or the matching macOS/Windows service manager.
-
-On supported Debian/Ubuntu hosts, the release installer provisions local PostgreSQL, TimescaleDB, and Redis. Prepare the dependencies in advance on offline or restricted hosts.
-
-Source runs or custom packaging additionally need:
-
-- Go 1.27.3+.
-- Bun 1.3.11.
-
 ## Dash Install
 
-Use a release package:
-
-```bash
-tar -xzf Ithiltir_dash_linux_amd64.tar.gz
-cd Ithiltir-dash
-sudo bash install_dash_linux.sh --lang en --service-manager=systemd
-```
-
-Fixed paths after install:
-
-| Item | Path |
-| --- | --- |
-| Install directory | `/opt/Ithiltir-dash` |
-| Config file | `/opt/Ithiltir-dash/configs/config.local.yaml` |
-| systemd unit | `/etc/systemd/system/dash.service` |
-| Theme directory | `/opt/Ithiltir-dash/themes` |
-
-Service check:
+On the [deployment host](./all-in-one.md), check the service and recent startup logs. Expect `active (running)` and a version response with both Dash and bundled Node versions.
 
 ```bash
 systemctl status dash.service
 journalctl -u dash.service -n 100 --no-pager
+curl -fsS http://127.0.0.1:8080/api/version
 ```
 
 ## Required Config
 
-Confirm at least these fields in `/opt/Ithiltir-dash/configs/config.local.yaml`:
+Check [`/opt/Ithiltir-dash/configs/config.local.yaml`](../configuration/dash.md) and the systemd service environment.
 
-```yaml
-app:
-  listen: "127.0.0.1:8080"
-  public_url: "https://dash.example.com"
-  timezone: "Asia/Hong_Kong"
-  language: "en"
-  log_level: "info"
-  log_format: "json"
-
-http:
-  trusted_proxies:
-    - 127.0.0.1/32
-    - ::1/128
-
-database:
-  driver: postgres
-  host: 127.0.0.1
-  port: 5432
-  user: ithiltir
-  password: "<db-password>"
-  name: ithiltir
-  sslmode: disable
-  retention_days: 45
-  traffic_retention_days: 90
-
-redis:
-  addr: 127.0.0.1:6379
-
-auth:
-  jwt_signing_key: "<high-entropy-random-string>"
-```
-
-The admin password is read only from the environment:
-
-```bash
-export monitor_dash_pwd='<admin-password>'
-```
-
-The systemd environment should be written by the installer into the unit or a dedicated environment file. The password must be visible ASCII.
+| Setting | Expected value |
+| --- | --- |
+| `app.listen` | A loopback address such as `127.0.0.1:8080` |
+| `app.public_url` | An HTTPS root URL such as `https://dash.example.com` |
+| `http.trusted_proxies` | Only addresses used by the local reverse proxy |
+| `database.*` | PostgreSQL 16+ with TimescaleDB built for the same major version |
+| `redis.addr` | Redis 6.2.0+ with permission to run `PING` and `INFO server` |
+| `auth.jwt_signing_key` | At least 32 bytes with no leading or trailing whitespace |
+| `monitor_dash_pwd` | Service environment variable with at least 8 visible ASCII characters and no whitespace |
 
 ## Database Migration
 
-Run migrations after first deployment and every upgrade:
+The release installer and updater run migrations automatically. Run a migration manually after replacing a binary by hand, restoring a backup or changing database connections.
 
 ```bash
-/opt/Ithiltir-dash/bin/dash migrate -config /opt/Ithiltir-dash/configs/config.local.yaml
+sudo env DASH_HOME=/opt/Ithiltir-dash \
+  /opt/Ithiltir-dash/bin/dash migrate \
+  -config /opt/Ithiltir-dash/configs/config.local.yaml
 ```
 
-The release installer and updater run migrations automatically. Run this command manually only after manual binary replacement, backup restore, or database connection changes. If migration fails, do not start the new service. Fix database connectivity, permissions, or extension state first.
+If migration fails, check connectivity, permissions and extensions. Start the new version only after migration succeeds.
 
 ## Reverse Proxy
 
-Dash should be deployed at the HTTPS domain root:
+Test the [reverse proxy](./reverse-proxy.md) from outside the network. The dashboard, version endpoint, theme and node installer should share the same origin.
 
-```text
-https://dash.example.com/
+```bash
+curl -I https://dash.example.com/
+curl -fsS https://dash.example.com/api/version
+curl -i https://dash.example.com/theme/runtime.json
+curl -I https://dash.example.com/deploy/linux/install.sh
 ```
 
-Proxy same-origin paths:
-
-- `/api`
-- `/theme`
-- `/deploy`
-- `/`
-
-Verify that `app.public_url` is the HTTPS domain root, Dash listens on loopback, and `http.trusted_proxies` contains only the addresses used by the local proxy. See the [reverse proxy configuration](./reverse-proxy.md).
-
-## Redis Policy
-
-Use Redis in production. `--no-redis` is only for tests or tiny fallback deployments.
-
-Actual impact of `--no-redis`:
-
-- Sessions live in Dash process memory.
-- Hot snapshots live in Dash process memory.
-- Alert runtime state lives in Dash process memory.
-- Those runtime states are lost after Dash restart.
-- PostgreSQL metrics history, nodes, alert rules, and system settings are unaffected.
+The theme endpoint returns `204` for the default theme with custom CSS disabled.
 
 ## Node Enrollment
 
-Create a node in the admin console and copy its secret. Linux example:
-
-```bash
-curl -fsSL https://dash.example.com/deploy/linux/install.sh -o install_node.sh
-sudo bash install_node.sh dash.example.com 443 '<node-secret>' 3 --net eth0
-```
-
-Check after install:
+After [enrolling a node](./node-rollout.md), check the service on a Linux node running systemd. Verify the domain and reporting path `/api/node/metrics`.
 
 ```bash
 systemctl status ithiltir-node.service
 journalctl -u ithiltir-node.service -n 100 --no-pager
-```
-
-Check report config:
-
-```bash
 /var/lib/ithiltir-node/current/ithiltir-node report list
 ```
 
-The Linux Node installer supports systemd and Alpine/OpenRC. systemd uses timers for SMART, connections, and LVM thinpool collection; OpenRC uses `supervise-daemon`, BusyBox cron for SMART/LVM, and Node's built-in connection count.
+## Go-Live Checks
+
+1. Sign in at `/login` and confirm the node is online.
+2. Check its historical metrics and traffic statistics.
+3. Trigger a test alert and confirm delivery through the [notification channel](../configuration/notifications.md).
 
 ## Backup
 
-Must back up:
-
-- PostgreSQL database.
-- `/opt/Ithiltir-dash/configs/config.local.yaml`.
-- `/opt/Ithiltir-dash/configs/notify-config.key`, stored separately from PostgreSQL.
-- `/opt/Ithiltir-dash/themes`.
-
-Recommended:
-
-- `/opt/Ithiltir-dash/install_id`.
-- Node-local `report.yaml`.
-
-Redis is normally not primary recovery data. After recovery, users log in again and frontend caches rebuild. Open alerts and notification outbox rows recover from PostgreSQL; pending/cooldown and MTProto login state reset.
-
-## Go-Live Checks
-
-Dash:
-
-```bash
-curl -I https://dash.example.com/
-curl -fsS https://dash.example.com/api/version/
-curl -I https://dash.example.com/deploy/linux/install.sh
-```
-
-Node:
-
-```bash
-systemctl status ithiltir-node.service
-journalctl -u ithiltir-node.service -f
-```
-
-Browser:
-
-- Open `/login`.
-- Log in to the admin console.
-- Create or check a node.
-- Confirm the node is online.
-- Check historical metrics.
-- Check traffic statistics.
-- Create a test alert rule and verify the notification channel.
+[Back up PostgreSQL and Dash files](../operations/backup-restore.md), including the configuration, themes and installation ID. Store `configs/notify-config.key` separately from the database backup. Back up `report.yaml` on each node.
 
 ## Before Upgrade
 
-Before upgrading:
-
-1. Back up PostgreSQL and Dash config.
-2. Read release notes and confirm the Ithiltir-node version bundled with Dash.
-3. Run migrations before starting the new Dash.
-
-See [Upgrade](./upgrade.md).
+Check the [release notes](../release-notes.md) for migration requirements and the bundled Node version. Complete a backup before [upgrading Dash](./upgrade.md).

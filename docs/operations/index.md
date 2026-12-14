@@ -4,55 +4,28 @@ slug: /Operations
 
 # 运维总览
 
-运维目标包括 Dash 进程稳定、数据库可恢复、节点持续上报，以及历史数据按预期保留。
-
 ## 日常检查
 
-Dash：
-
-```bash
-systemctl status dash.service
-journalctl -u dash.service -n 100 --no-pager
-```
-
-Linux 节点：
-
-```bash
-systemctl status ithiltir-node.service
-journalctl -u ithiltir-node.service -n 100 --no-pager
-```
-
-macOS 节点：
-
-```bash
-sudo launchctl print system/com.ithiltir.node
-tail -n 100 /var/log/ithiltir-node.log /var/log/ithiltir-node.err
-```
-
-Windows 节点：
-
-```powershell
-Get-Service ithiltir-node
-```
+| 现象或任务 | 检查项 |
+| --- | --- |
+| 看板无法访问 | [检查 Dash 服务和日志](./logging.md)，从本机请求 `/api/version` |
+| 节点离线 | [排查上报](./troubleshooting.md#节点不上线)，核对目标地址、证书和密钥 |
+| 历史数据缺失 | 核对[采样与聚合保留期](./data-retention.md) |
+| 写入延迟或磁盘占用增长 | 检查[性能与容量](./performance.md) |
+| 更换主机或停用节点 | 按[节点生命周期](./node-lifecycle.md)处理上报配置和服务 |
+| 对外开放看板 | 检查[服务权限和网络访问](./security-hardening.md) |
 
 ## 关键数据
 
-| 数据 | 位置 | 是否必须备份 |
-| --- | --- | --- |
-| 指标历史、节点、告警、设置 | PostgreSQL | 是 |
-| Dash 配置 | `/opt/Ithiltir-dash/configs/config.local.yaml` | 是 |
-| 通知配置密钥 | `/opt/Ithiltir-dash/configs/notify-config.key` | 是；与 PostgreSQL 分开保存 |
-| Dash 安装身份 | `/opt/Ithiltir-dash/install_id` | 建议 |
-| 自定义主题 | `/opt/Ithiltir-dash/themes` | 是 |
-| Redis 状态 | Redis | 可选，通常不作为恢复主数据 |
-| 节点上报配置 | 节点本机 `report.yaml` | 节点级备份 |
+[备份与恢复](./backup-restore.md)需要同时处理数据库和本机文件。默认安装目录为 `/opt/Ithiltir-dash/`。
 
-## 运维文档
+| 位置 | 内容 |
+| --- | --- |
+| PostgreSQL | 节点、指标历史、告警、通知队列和系统设置 |
+| `configs/config.local.yaml` | Dash 启动配置 |
+| `configs/notify-config.key` | 通知凭据的加密密钥，必须与数据库备份分开保存 |
+| `themes/` | 自定义主题和隐藏的全站 CSS 配置 |
+| `install_id` | Dash 安装标识 |
+| 节点本机 `report.yaml` | 上报目标和密钥 |
 
-- [安全加固](./security-hardening.md)
-- [节点生命周期](./node-lifecycle.md)
-- [数据保留和存储](./data-retention.md)
-- [备份和恢复](./backup-restore.md)
-- [日志和状态检查](./logging.md)
-- [性能和容量](./performance.md)
-- [排错](./troubleshooting.md)
+Redis 保存会话和前台缓存。丢失这些数据后，管理员需要重新登录，缓存会重新生成。

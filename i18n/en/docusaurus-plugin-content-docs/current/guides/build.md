@@ -83,16 +83,28 @@ Windows:
 
 The script installs GoReleaser `v2.17.1` when missing.
 
-## Docs
+## Checks
+
+From the Dash repository root, run the Go tests and frontend checks.
 
 ```bash
-npm install
-npm run build
+go test ./...
+cd web
+bun run lint
+bun run typecheck
+bun run build
 ```
 
-Release checks also run Go tests, frontend lint/typecheck/build, package the target, and verify the manifest, seven bundled Node/runner assets, frontend entries, and install/update scripts are present and non-empty.
+For releases, build the target package and verify that the manifest, seven Node and runner assets, frontend entries and install and update scripts exist and are nonempty.
 
-Docs build does not require tests first. Code changes should add tests when they affect public contracts, state machines, error paths, concurrency, serialization, or historical bug areas.
+## Docs
+
+Build both languages from the Ithiltir-docs repository root with Node.js 24.
+
+```bash
+npm ci
+npm run build
+```
 
 ## PVE Release Assets
 

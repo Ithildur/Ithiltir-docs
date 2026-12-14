@@ -1,11 +1,10 @@
 ---
 slug: /Reference
 title: Reference Overview
+hide_table_of_contents: true
 ---
 
 # Reference Overview
-
-Reference pages document stable contracts: commands, paths, fields, error semantics, data structures, and filesystem layout. Deployment and operational steps live under [Install](../installation/index.md) and [Operations](../operations/index.md); configuration explanations live in [Config Overview](../configuration/index.md); secondary-development steps live in [Development Guides](../guides/index.md).
 
 <div className="guideDirectory">
 
@@ -34,15 +33,15 @@ Reference pages document stable contracts: commands, paths, fields, error semant
 
 - [Runtime Metrics Schema](./metrics-schema.md)
 - [Disk Schema](./disk-schema.md)
-- [Theme Package Format](./theme-package.md)
 
 </section>
 
 <section>
 
-## Deployment Reference
+## Files and themes
 
 - [Filesystem Layout](./filesystem.md)
+- [Theme package format](./theme-package.md)
 
 </section>
 

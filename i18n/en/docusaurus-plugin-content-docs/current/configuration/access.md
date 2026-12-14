@@ -5,8 +5,6 @@ title: Access Control
 
 # Access Control
 
-Dash has administrator access, optional anonymous reads, and node reporting access.
-
 ## Admin
 
 Admin APIs require Bearer access tokens from `POST /api/auth/login`. Direct login API calls must send `password` and `persistence`, where `persistence` is `session` or `persistent`. Refresh and logout use the refresh cookie plus `X-CSRF-Token`.
@@ -15,11 +13,9 @@ Admin APIs require Bearer access tokens from `POST /api/auth/login`. Direct logi
 
 ## Anonymous Reads
 
-Anonymous history uses system setting `history_guest_access_mode`. Anonymous traffic uses traffic setting `guest_access_mode`. Both accept `disabled` or `by_node`; `by_node` still requires `is_guest_visible=true` on each node.
+Guests can only see nodes with `is_guest_visible=true`. History and traffic each accept `disabled` or `by_node`. Uptime has a separate switch, `uptime_guest_visible`, enabled by default.
 
-`GET /api/statistics/access` exposes the traffic setting as response field `traffic_guest_access_mode`.
-
-Guest uptime uses the independent boolean system setting `uptime_guest_visible`, which defaults to `true`. It still requires `is_guest_visible=true` on each node and does not inherit history or traffic access settings.
+`GET /api/statistics/access` returns the traffic setting as `traffic_guest_access_mode`.
 
 | Resource | Default | Optional access |
 | --- | --- | --- |

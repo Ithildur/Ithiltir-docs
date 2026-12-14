@@ -9,7 +9,7 @@ Ithiltir Dash is a single-instance application. One Dash process serves the Web 
 
 In a [standard production deployment](../installation/all-in-one.md), Dash, PostgreSQL with TimescaleDB, and Redis share one host. A reverse proxy on that host provides the public HTTPS endpoint.
 
-## Runtime Boundary
+## Components {/* #runtime-boundary */}
 
 ```text
 Browser / Node
@@ -22,7 +22,7 @@ PostgreSQL + TimescaleDB
 Redis
 ```
 
-Dash is not designed for multiple active instances writing the same runtime state. Keep one active Dash process for one deployment.
+Run only one Dash instance per database.
 
 ## Storage
 
@@ -40,6 +40,8 @@ Process memory holds the node auth index, alert pending/cooldown state, MTProto 
 The admin update controller requires Linux/systemd. Manual `dash update` also supports explicit `--service-manager=none`. Jobs and transactions persist under `$DASH_HOME/runtime/dash-update`.
 
 After the admin console starts a manual update, the browser session stores the target version. A root runtime blocks the stale UI and polls local `/api/version` until the backend job explicitly fails or the installed version reaches the target. Successful updates reload the document only after user confirmation.
+
+### Hardware and system metrics
 
 SMART, thermal, and full RAID details are runtime state. On Linux, a root-side `smartctl` helper writes `/run/ithiltir-node/smart.json`, and a root-side `/proc` netns helper writes `/run/ithiltir-node/connections.json`; Ithiltir-node only reads those caches. SMART cache freshness, helper availability, device health, full thermal sensor payloads, and full RAID array/member payloads are kept in current snapshots or hot caches rather than historical PostgreSQL metric rows. SMART temperature for confirmed physical disks is reduced into `disk_physical_metrics.temp_c`; virtual disks and RAID devices are ignored. Thermal data is reduced into `cpu_temp_c` for host history, while full thermal details are split into a separate frontend field cache and composed back into front node JSON on read.
 
@@ -75,6 +77,8 @@ Server, disk I/O, disk usage, and physical-disk temperature samples use one-hour
 History ranges select raw samples or aggregates explicitly and include the latest samples. `server_online_30m` includes completed 30-minute periods only.
 
 Raw NIC metrics and service checks remain controlled by `database.retention_days` (default 45 days), while five-minute traffic records use `database.traffic_retention_days`. Traffic retention is both a cleanup and rebuild boundary: `traffic_5m` stays writable and uses rolling retention, while historical 95th-percentile billing values remain in monthly snapshots.
+
+### Traffic accounting
 
 Monthly usage aggregation and five-minute traffic generation keep independent progress in PostgreSQL. Monthly totals are maintained in `lite` and `billing` modes. Five-minute records are generated only in `billing` mode.
 

@@ -5,8 +5,6 @@ title: Performance and Capacity
 
 # Performance and Capacity
 
-Capacity planning focuses on database write volume and the history retention window.
-
 ## Minimum Sizing
 
 | Scale | Core time-series storage | Practical RAM | Suggested disk |

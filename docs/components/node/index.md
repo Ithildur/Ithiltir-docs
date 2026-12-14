@@ -4,10 +4,7 @@ slug: /Node
 
 # 节点概览
 
-Ithiltir-node 是节点指标采集器，只有两种模式：
-
-- `local`：提供本地节点页面和本地接口。
-- `push`：向 Dash 上报，同时保留本地缓存结果。
+Ithiltir-node 可在[本地模式](./local.md)提供监控页面和只读 API，也可在 [Push 模式](./push.md)缓存采集结果并上报给 Dash。
 
 ## 本地模式
 
@@ -52,12 +49,5 @@ Ithiltir-node 是节点指标采集器，只有两种模式：
 
 ## 相关文档
 
-- [节点批量接入](../../installation/node-rollout.md)
-- [安装 Linux 节点](../../installation/node-linux.md)
-- [安装 macOS 节点](../../installation/node-macos.md)
-- [安装 Windows 节点](../../installation/node-windows.md)
-- [本地模式](./local.md)
-- [Push 模式](./push.md)
-- [节点上报协议](../../reference/node-protocol.md)
-- [运行时指标结构](../../reference/metrics-schema.md)
-- [磁盘结构](../../reference/disk-schema.md)
+- [批量接入](../../installation/node-rollout.md) · [Linux](../../installation/node-linux.md) · [macOS](../../installation/node-macos.md) · [Windows](../../installation/node-windows.md)
+- [上报协议](../../reference/node-protocol.md) · [指标结构](../../reference/metrics-schema.md) · [磁盘结构](../../reference/disk-schema.md)

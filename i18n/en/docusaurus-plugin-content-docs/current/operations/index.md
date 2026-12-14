@@ -5,55 +5,28 @@ title: Operations Overview
 
 # Operations Overview
 
-Operations cover Dash process health, database recovery, continuous node reporting, and predictable data retention.
-
 ## Daily Checks
 
-Dash:
-
-```bash
-systemctl status dash.service
-journalctl -u dash.service -n 100 --no-pager
-```
-
-Linux node:
-
-```bash
-systemctl status ithiltir-node.service
-journalctl -u ithiltir-node.service -n 100 --no-pager
-```
-
-macOS node:
-
-```bash
-sudo launchctl print system/com.ithiltir.node
-tail -n 100 /var/log/ithiltir-node.log /var/log/ithiltir-node.err
-```
-
-Windows node:
-
-```powershell
-Get-Service ithiltir-node
-```
+| Symptom or task | What to check |
+| --- | --- |
+| Dashboard unavailable | [Check the Dash service and logs](./logging.md) and request `/api/version` locally |
+| Node offline | [Check reporting](./troubleshooting.md#node-does-not-come-online), including the URL, certificate and secret |
+| Missing history | Compare [sample and aggregate retention](./data-retention.md) |
+| Slow writes or growing disk usage | Check [performance and capacity](./performance.md) |
+| Replacing a host or removing a node | Follow the [node lifecycle guide](./node-lifecycle.md) for configuration and service changes |
+| Opening the dashboard to the public | Review [service permissions and network access](./security-hardening.md) |
 
 ## Critical Data
 
-| Data | Location | Must back up |
-| --- | --- | --- |
-| Metrics history, nodes, alerts, settings | PostgreSQL | Yes |
-| Dash config | `/opt/Ithiltir-dash/configs/config.local.yaml` | Yes |
-| Notification config key | `/opt/Ithiltir-dash/configs/notify-config.key` | Yes; store separately from PostgreSQL |
-| Dash install identity | `/opt/Ithiltir-dash/install_id` | Recommended |
-| Custom themes | `/opt/Ithiltir-dash/themes` | Yes |
-| Redis runtime state | Redis | Optional; usually not primary recovery data |
-| Node report config | Node-local `report.yaml` | Node-level backup |
+[Backup and restore](./backup-restore.md) covers both PostgreSQL and local files. The default Dash directory is `/opt/Ithiltir-dash/`.
 
-## Operation Docs
+| Location | Contents |
+| --- | --- |
+| PostgreSQL | Nodes, historical metrics, alerts, notification queue and settings |
+| `configs/config.local.yaml` | Dash startup configuration |
+| `configs/notify-config.key` | Notification encryption key. Store separately from the database backup |
+| `themes/` | Custom themes and hidden site-wide CSS settings |
+| `install_id` | Dash installation ID |
+| `report.yaml` on each node | Reporting targets and secrets |
 
-- [Security Hardening](./security-hardening.md)
-- [Node Lifecycle](./node-lifecycle.md)
-- [Data Retention](./data-retention.md)
-- [Backup and Restore](./backup-restore.md)
-- [Logging](./logging.md)
-- [Performance and Capacity](./performance.md)
-- [Troubleshooting](./troubleshooting.md)
+Redis holds sessions and dashboard caches. If Redis data is lost, admins must sign in again and Dash rebuilds the caches.

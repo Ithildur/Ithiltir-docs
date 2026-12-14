@@ -5,29 +5,7 @@ title: Single-Host Production Deployment
 
 # Single-Host Production Deployment
 
-In a standard production deployment, one Linux host runs Dash, PostgreSQL with the TimescaleDB extension, and Redis. Browsers and nodes reach Dash through Nginx or Caddy on that host.
-
-## Topology
-
-```text
-Browser/Node
-    |
-HTTPS
-    |
-Nginx/Caddy
-    |
-127.0.0.1:8080
-    |
-Ithiltir Dash
-    |
-+------------------+
-| PostgreSQL       |
-| TimescaleDB      |
-| Redis            |
-+------------------+
-```
-
-Dash is still single-instance. Do not run multiple Dash writers against the same database.
+Run one Dash instance, PostgreSQL with TimescaleDB and Redis on the same Linux host. Browsers and nodes reach Dash through Nginx or Caddy. Use only one Dash writer per database.
 
 ## System Check
 
@@ -36,7 +14,7 @@ uname -m
 systemctl --version
 ```
 
-Do not preinstall the database and Redis by default. On supported distributions, the release installer prepares PostgreSQL 16+, TimescaleDB, and Redis; Debian/Ubuntu uses `apt-get` and the required repositories.
+On [supported distributions](./requirements.md), the installer provisions PostgreSQL 16+, TimescaleDB and Redis as needed. Prepare them in advance on offline or restricted hosts.
 
 Dash connects to PostgreSQL and Redis over loopback.
 
@@ -49,20 +27,15 @@ redis:
 
 ## Install Dash
 
+[Download the Linux release](./dash-linux.md) for your architecture. This example uses `amd64`.
+
 ```bash
 tar -xzf Ithiltir_dash_linux_amd64.tar.gz
 cd Ithiltir-dash
 sudo bash install_dash_linux.sh --lang en --service-manager=systemd
 ```
 
-The installer prepares:
-
-- `/opt/Ithiltir-dash`
-- `/opt/Ithiltir-dash/configs/config.local.yaml`
-- `dash.service`
-- PostgreSQL 16+, TimescaleDB, and Redis
-
-Distribution package-manager behavior is documented in [Install Dash](./dash-linux.md).
+Dash installs under `/opt/Ithiltir-dash/`. Set the public URL and trusted proxies when prompted.
 
 ## Public URL
 

@@ -5,31 +5,21 @@ title: Troubleshooting
 
 # Troubleshooting
 
-Troubleshoot by request path first: Dash startup, reverse proxy, node reporting, historical data, traffic accounting, and Windows updates are separate paths.
-
 ## Dash Does Not Start
-
-View recent logs:
 
 ```bash
 journalctl -u dash.service -n 200 --no-pager
 ```
 
-Common causes:
+| Log entry | What to check |
+| --- | --- |
+| Configuration | File path, `app.listen` and `app.public_url`. The public URL must use the domain root |
+| Authentication | Check `auth.jwt_signing_key` and the service variable `monitor_dash_pwd` against the [credential requirements](../configuration/security.md) |
+| PostgreSQL | Connectivity, TimescaleDB availability and whether `goose_db_version` matches the binary |
+| Notifications | File permissions and whether `notify-config.key` exists and matches the encrypted credentials |
+| Redis | Connection, version (6.2.0+) and permission to run `PING` and `INFO server` |
 
-- Config file was not found.
-- `app.listen` is missing.
-- `app.public_url` is missing.
-- `app.public_url` contains a path prefix.
-- `auth.jwt_signing_key` is missing.
-- `monitor_dash_pwd` is missing or contains invalid characters.
-- PostgreSQL connection failed.
-- PostgreSQL `goose_db_version` does not match the binary.
-- `notify-config.key` is missing, too permissive, or does not match channel ciphertext.
-- Redis connection failed, ACL denies `PING`/`INFO server`, or Redis is below 6.2.0.
-- TimescaleDB is unavailable.
-
-Validate migration manually:
+Run migrations if the schema is behind the binary. If the schema is newer, do not start the old binary or downgrade the database.
 
 ```bash
 env DASH_HOME=/opt/Ithiltir-dash \
@@ -38,7 +28,7 @@ env DASH_HOME=/opt/Ithiltir-dash \
   -debug
 ```
 
-Check Redis separately with `dash check-redis --addr 127.0.0.1:6379`. Add `--password-file <path>` when required; the file must not have a trailing newline. This command does not read the Dash config file. A schema behind the binary must be migrated; a schema ahead of the binary cannot be used with that old binary.
+Check Redis separately with `dash check-redis --addr 127.0.0.1:6379`. Add `--password-file <path>` when required; the file must not have a trailing newline. This command does not read the Dash config file.
 
 ## Dash Update Requires Recovery
 
@@ -85,14 +75,7 @@ Check Dash report endpoint reachability:
 curl -i https://dash.example.com/api/node/identity -H 'X-Node-Secret: <secret>' -d '{}'
 ```
 
-Common causes:
-
-- Secret mismatch.
-- Target URL is not `/api/node/metrics`.
-- `app.public_url` is not reachable from the node.
-- HTTPS certificate problem.
-- Reverse proxy does not forward `/api/node/*`.
-- System time is not synchronized.
+If the identity request fails, check the secret, connectivity to `app.public_url` and proxy rules for `/api/node/*`. For TLS errors, check the certificate and system clock. If identity succeeds, verify that `report list` shows the target path `/api/node/metrics`.
 
 ## `/metrics` Returns 503
 

@@ -4,7 +4,7 @@ slug: /Reference/ThemePackage
 
 # 主题包格式
 
-Dash 仅支持 v2 ZIP。根目录直接放置 `theme.json` 和 `tokens.css`。请勿在外层套用主题目录。完整可打包示例见[主题开发](../guides/theme-authoring.md)。
+Dash 仅支持 v2 ZIP。`theme.json` 和 `tokens.css` 必须位于压缩包根目录。[主题开发](../guides/theme-authoring.md)提供了可直接打包的示例。
 
 | 路径 | 内容与限制 |
 | --- | --- |

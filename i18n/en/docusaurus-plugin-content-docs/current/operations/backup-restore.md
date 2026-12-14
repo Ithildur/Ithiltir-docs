@@ -9,18 +9,18 @@ Back up PostgreSQL and Dash config before upgrades, migration work, and storage 
 
 ## Backup
 
-Dash control plane:
+Replace `ithiltir` with your database name. The archive includes the entire `themes/` directory, including `.overrides.json` for site-wide CSS.
 
 ```bash
-pg_dump -Fc -d <db_name> -f ithiltir-$(date +%Y%m%d%H%M%S).dump
-tar -C /opt -czf ithiltir-dash-config-$(date +%Y%m%d%H%M%S).tar.gz Ithiltir-dash/configs Ithiltir-dash/install_id
+stamp=$(date +%Y%m%d%H%M%S)
+pg_dump -Fc -d ithiltir -f "ithiltir-$stamp.dump"
+tar -C /opt/Ithiltir-dash -czf "ithiltir-config-$stamp.tar.gz" \
+  configs/config.local.yaml themes install_id
 ```
 
-Back up `/opt/Ithiltir-dash/configs/notify-config.key` separately from the PostgreSQL dump. It is a raw 32-byte encryption key; a database backup cannot recover notification credentials without the matching key.
+Store the 32-byte encryption key at `/opt/Ithiltir-dash/configs/notify-config.key` separately from the database backup. Without the matching key, you cannot recover Telegram, SMTP or webhook credentials.
 
-Node config:
-
-Linux/macOS:
+Back up the reporting configuration on Linux or macOS.
 
 ```bash
 cp /var/lib/ithiltir-node/report.yaml ./report.yaml.bak
@@ -36,16 +36,21 @@ Redis is optional for backup. Redis loss affects sessions and frontend caches. P
 
 ## Restore Dash
 
-1. Install the same or a compatible release package.
-2. Stop `dash.service`.
-3. Restore PostgreSQL.
-4. Restore `config.local.yaml`, the matching `notify-config.key`, and `install_id` when available. Set the key to owner-readable-only.
-5. Run migration.
-6. Start `dash.service`.
+Install a compatible release and run `systemctl stop dash.service`. Extract the configuration archive into an empty directory. Place the matching `notify-config.key` there and restore the files.
 
 ```bash
-systemctl stop dash.service
-pg_restore -d <db_name> ithiltir.dump
+cp configs/config.local.yaml /opt/Ithiltir-dash/configs/config.local.yaml
+cp notify-config.key /opt/Ithiltir-dash/configs/notify-config.key
+cp -a themes/. /opt/Ithiltir-dash/themes/
+cp install_id /opt/Ithiltir-dash/install_id
+chmod 0600 /opt/Ithiltir-dash/configs/config.local.yaml
+chmod 0600 /opt/Ithiltir-dash/configs/notify-config.key
+```
+
+Restore to an empty database. Replace `ithiltir` and `YYYYMMDDhhmmss` with the target database name and backup timestamp. Run migrations before starting Dash.
+
+```bash
+pg_restore -d ithiltir ithiltir-YYYYMMDDhhmmss.dump
 env DASH_HOME=/opt/Ithiltir-dash /opt/Ithiltir-dash/bin/dash migrate -config /opt/Ithiltir-dash/configs/config.local.yaml
 systemctl start dash.service
 ```
@@ -57,7 +62,7 @@ If `install_id` changes, existing node configs can still report with their confi
 Linux/macOS:
 
 ```bash
-install -m 0600 report.yaml /var/lib/ithiltir-node/report.yaml
+install -m 0600 report.yaml.bak /var/lib/ithiltir-node/report.yaml
 systemctl restart ithiltir-node.service
 ```
 
@@ -66,17 +71,10 @@ macOS uses launchd restart commands instead of systemd.
 Windows:
 
 ```powershell
-Copy-Item .\report.yaml "$env:ProgramData\Ithiltir-node\report.yaml" -Force
+Copy-Item .\report.yaml.bak "$env:ProgramData\Ithiltir-node\report.yaml" -Force
 Restart-Service ithiltir-node
 ```
 
 ## Upgrade Backup
 
-Before upgrading, back up at least:
-
-- PostgreSQL database.
-- `/opt/Ithiltir-dash/configs/config.local.yaml`.
-- `/opt/Ithiltir-dash/configs/notify-config.key`, stored separately from PostgreSQL.
-- `/opt/Ithiltir-dash/install_id`.
-
-The updater does not create a database backup. Restore must use a binary whose embedded schema is compatible; normal startup requires an exact schema match.
+Back up the database and files before an upgrade and check the [migration requirements](../installation/upgrade.md). The updater does not back up PostgreSQL. Dash requires an exact schema match at startup.

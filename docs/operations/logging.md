@@ -30,9 +30,7 @@ APP_LOG_LEVEL=debug
 APP_LOG_FORMAT=json
 ```
 
-`-debug` 启动参数会把日志级别提升到 debug。
-
-HTTP 访问日志只在 `app.log_level=debug` 或使用 `-debug` 时输出。
+设置 `app.log_level=debug` 或使用 `-debug` 启动 Dash 可查看 HTTP 访问日志。
 
 ## Dash 状态
 
@@ -114,10 +112,9 @@ Event Viewer -> Windows Logs -> Application/System
 
 ## 本地页面检查
 
-本地模式：
+用 `./node local 127.0.0.1 9100 --debug` 启动本地模式，在另一终端请求指标。
 
 ```bash
-./node local 127.0.0.1 9100 --debug
 curl http://127.0.0.1:9100/metrics
 curl http://127.0.0.1:9100/static
 ```

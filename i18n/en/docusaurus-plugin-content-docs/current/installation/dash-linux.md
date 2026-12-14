@@ -13,11 +13,25 @@ A format-v1 package contains `release.env`, `bin/dash`, `configs/config.example.
 
 ## Install
 
-On systemd:
+For the latest stable release, use the [quick start](../get-started/quick-start.md). To install a specific release, set `VERSION` to its [release tag](https://github.com/Ithildur/Ithiltir/releases) and choose `amd64` or `arm64` for the host.
 
 ```bash
-tar -xzf Ithiltir_dash_linux_amd64.tar.gz
+VERSION=0.4.2
+ARCH=amd64
+curl -fL -o "Ithiltir_dash_linux_${ARCH}.tar.gz" \
+  "https://github.com/Ithildur/Ithiltir/releases/download/${VERSION}/Ithiltir_dash_linux_${ARCH}.tar.gz"
+```
+
+Extract the package and enter the installation directory.
+
+```bash
+tar -xzf "Ithiltir_dash_linux_${ARCH}.tar.gz"
 cd Ithiltir-dash
+```
+
+On a systemd host, install the service.
+
+```bash
 sudo bash install_dash_linux.sh --lang en --service-manager=systemd
 ```
 

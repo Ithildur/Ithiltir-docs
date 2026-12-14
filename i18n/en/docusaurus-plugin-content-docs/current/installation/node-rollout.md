@@ -9,7 +9,7 @@ Each node should use an individual secret and write `report.yaml` to its local s
 
 ## Reporting Model
 
-Each node stores:
+Example `report.yaml` on a node
 
 ```yaml
 version: 1
@@ -26,22 +26,7 @@ Node secrets are trimmed before validation. They must contain 8–128 Unicode ch
 
 ## Create Nodes
 
-Before creating nodes in Dash, prepare:
-
-- Node name.
-- Group.
-- Guest visibility.
-- Reporting secret.
-- Traffic billing participation.
-- P95 setting.
-- Node-level billing cycle override, if required.
-
-Batch rollout can use a table:
-
-| Host | OS | Arch | Group | NIC | secret |
-| --- | --- | --- | --- | --- | --- |
-| `web-01` | Linux | amd64 | web | `eth0` | unique |
-| `db-01` | Linux | arm64 | db | `ens3` | unique |
+In the admin console, assign each host a name, group, guest visibility and a unique reporting secret. For traffic billing, set the [billing cycle and P95 options](../configuration/traffic.md) per node.
 
 ## Linux Nodes
 

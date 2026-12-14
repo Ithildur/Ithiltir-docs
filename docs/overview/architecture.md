@@ -4,11 +4,11 @@ slug: /Architect
 
 # 系统架构
 
-Ithiltir Dash 是单实例应用。根入口只启动一个 HTTP 进程，该进程装配 API、SPA、主题资源、安装脚本、节点资产分发和后台服务。
+Ithiltir Dash 以单实例运行。同一进程提供 Web 界面、HTTP API、主题资源和节点下载服务，并在后台处理告警、通知和流量统计。
 
 [标准生产部署](../installation/all-in-one.md)在同一台主机运行 Dash、PostgreSQL（含 TimescaleDB）和 Redis，由本机反向代理提供 HTTPS 入口。
 
-## 运行边界
+## 组件职责 {/* #运行边界 */}
 
 | 组件 | 责任 |
 | --- | --- |
@@ -23,7 +23,7 @@ Ithiltir Dash 是单实例应用。根入口只启动一个 HTTP 进程，该进
 | Linux 连接数缓存 timer | systemd 下 root 侧 `/proc` netns helper 每秒写入 `/run/ithiltir-node/connections.json`；低权限 Node 读取缓存 |
 | Web UI | 读取看板数据并提交管理操作 |
 
-## HTTP 面
+## HTTP 路径 {/* #http-面 */}
 
 | 前缀 | 作用 |
 | --- | --- |
@@ -41,16 +41,16 @@ Ithiltir Dash 是单实例应用。根入口只启动一个 HTTP 进程，该进
 
 ## 数据流
 
-1. Ithiltir-node 通过 `/api/node/*` 上报指标和静态主机信息。
-2. 指标上报成功响应可以包含更新 manifest。
-3. PostgreSQL + TimescaleDB 保存持久化历史、流量事实、配置和告警通知 outbox。
-4. PostgreSQL 更新历史数据和当前投影；Redis 或进程内内存保存前台缓存和会话。
-5. 最新上报快照进入进程内告警脏队列；开放事件和通知 outbox 提交到 PostgreSQL。
-6. 后台服务评估告警、发送队列通知并汇总流量数据。
+1. Node 向 `/api/node/metrics` 上报指标，向 `/api/node/static` 发送主机信息。指标上报成功时，Dash 可随响应返回更新清单。
+2. Dash 将历史采样和节点当前状态写入 PostgreSQL。前台缓存与会话默认保存在 Redis。
+3. 告警服务根据最新快照评估规则，将事件和待发送的通知一起写入 PostgreSQL。
+4. 后台任务投递通知并汇总流量。
 
-节点 IP 是已鉴权 Node 请求的观察值：有 `X-Forwarded-For` 时 Dash 取其第一个 IP，否则回退到 `RemoteAddr`；不可解析的值不会被使用。该字段用于展示和运维，不作为鉴权边界。
+节点 IP 来自已通过鉴权的请求。Dash 取 `X-Forwarded-For` 中的第一个 IP，缺少该请求头时使用 `RemoteAddr`。无法解析的值会被忽略。该字段仅用于展示和运维。
 
 ## 状态和保留策略
+
+### 进程与存储
 
 - 默认启动依赖 PostgreSQL、匹配主版本的 TimescaleDB 和 Redis `6.2.0+`。Dash 使用 `PING` 和 `INFO server` 校验实际 Redis 端点；推荐 Redis `8.2.3+`。
 - `--no-redis` 会把 Redis 承载的会话和前台缓存改用进程内内存，并跳过 Redis 配置和版本校验。
@@ -60,21 +60,36 @@ Ithiltir Dash 是单实例应用。根入口只启动一个 HTTP 进程，该进
 - 节点鉴权、待下发 Node 更新请求、告警 pending/cooldown、MTProto 登录握手和流量重建任务使用进程内内存，不走 Redis。
 - 开放告警事件会从 PostgreSQL 恢复；pending 和 cooldown 在重启后重置。
 - 流量用量累计和五分钟流量明细的处理进度保存在 PostgreSQL；手工重建任务状态不持久化。
+
+### 硬件与系统指标
+
 - SMART、thermal 和完整 RAID 详情属于运行时状态。SMART 缓存新鲜度、helper 可用性、设备健康结果、完整 thermal 传感器 payload 以及完整 RAID 阵列/成员 payload 保存在当前快照或热点缓存，不写入 PostgreSQL 历史指标行。确认是物理盘的 SMART 温度会归约写入 `disk_physical_metrics.temp_c`，用于按设备查询历史；虚拟盘和 RAID 设备会被忽略。同一套后端判定会生成 `disk.temperature_devices`，供前端进入硬盘温度历史。thermal 会归约写入 `cpu_temp_c` 作为主机历史；完整 thermal 详情拆成独立前台字段缓存，读取前台节点视图时再组合进 JSON。
 - TCP/UDP 连接数是持久化数值指标。systemd 下完整主机/netns 连接数来自 root 侧每秒缓存；OpenRC、缓存缺失或 helper 无法编译时，Node 使用自带统计，可能缺失容器连接数据。
 - Linux PSI pressure 指标是固定数值时序数据。PSI 的 `avg10`、`avg60`、`avg300` 和 `total` 会作为可空列保存到 `server_metrics` 和 `server_current_metrics`；缺失列表示不可用，不表示 0 压力。Dashboard 持久化会忽略采集原因/状态字符串。PSI 当前不接入告警评估。
+
+### 告警与通知
+
 - 告警评估读取进程内最新上报快照或 PostgreSQL 当前投影，不读取前台 Redis 缓存。内置离线、RAID、SMART 健康失败和 NVMe 关键告警规则来自快照新鲜度和上报磁盘状态。
 - 告警服务启动后 1 分钟内不会新开告警事件。
 - 快照缺失、非法、过期或缺少可选运行字段时，已有非离线 firing 告警保持开放；只有新鲜样本明确证明条件消失时才按恢复关闭。取消挂载或使规则无效会关闭对应事件。
 - 告警通知写入 PostgreSQL outbox，并由单进程 worker 投递，不使用运行时租约。首次加载通知目标失败且没有 last-good 快照时，状态转换延后重试；已有 last-good 快照时继续按该快照提交事件和 outbox。远端发送失败不回滚告警事件。
+
+### 历史采样与聚合
+
 - 服务器、磁盘 I/O、磁盘容量和物理盘温度的原始采样使用 1 小时时间分块，并在 1 天后无损压缩。`database.metrics_raw_retention_days` 控制原始采样的保留期，默认值为 8 天。15 分钟聚合保留 16 天，1 小时聚合保留 32 天。
 - 历史曲线根据查询范围使用原始采样或聚合数据，并包含最新的实时采样。`server_online_30m` 仅统计已经结束的 30 分钟时段。
 - 网卡原始指标和服务检查继续由 `database.retention_days` 控制，默认保留 45 天。五分钟流量明细由 `database.traffic_retention_days` 控制。`traffic_5m` 保持可写，并通过滚动策略删除旧数据；历史 P95 计费值保存在月度快照中。
+
+### 流量统计
+
 - 用量累计和五分钟流量明细的处理进度分别保存在 PostgreSQL 中。用量累计在 `lite` 和 `billing` 模式下维护月度统计；五分钟流量明细仅在 `billing` 模式下生成。
 - 从 `lite` 切换到 `billing` 时，系统从切换前 30 分钟开始生成五分钟流量明细。更早的数据只能在网卡原始指标仍处于保留期内时按节点重建。
 - 历史五分钟流量明细由单个进程内任务按节点重建，每次处理 6 小时。任务仅在 `billing` 模式下运行；切换到 `lite` 后，任务完成当前时间段并停止。重建状态不会跨 Dash 重启保留。
 - 账期由每个节点显式持有。全局设置只提供统计方向默认值；节点 `traffic_direction_mode=default` 时继承该方向。账期变更会局部失效并修复该节点的月度派生数据，不阻塞其他节点。
 - 流量方向模式只改变选中的计费视图；原始入站和出站计数仍分开保存。
+
+### 访客权限
+
 - 历史指标默认不对游客公开。`history_guest_access_mode=by_node` 时，只对游客可见节点开放。
 - 流量统计是否对游客公开由流量设置控制，并仍受节点可见性限制。
 
@@ -99,7 +114,7 @@ HTTP 查询主要读取小时聚合，并包含尚未物化的分钟数据。看
 
 ## 前端和反向代理
 
-默认部署边界是同源路径。生产反向代理应把 `/api`、`/theme`、`/deploy` 转给 Dash 后端，`/` 保持为 Dash SPA。跨域后端地址需要同时配置 CORS、cookie 和 CSRF 策略。`app.public_url` 必须是根路径 URL，不支持 `/dash` 这类路径前缀。
+生产环境通过[反向代理](../installation/reverse-proxy.md)把 `/api`、`/theme`、`/deploy` 转给 Dash 后端，`/` 保持为 Dash SPA。跨域后端地址需要同时配置 CORS、cookie 和 CSRF 策略。`app.public_url` 必须是根路径 URL，不支持 `/dash` 这类路径前缀。
 
 ## gRPC 与 PVE
 

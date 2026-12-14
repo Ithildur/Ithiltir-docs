@@ -25,11 +25,25 @@ Ithiltir-dash/
 
 ## 安装
 
-systemd 主机：
+安装最新版可用[快速开始](../get-started/quick-start.md)中的下载命令。要安装指定版本，将 `VERSION` 设为[发布标签](https://github.com/Ithildur/Ithiltir/releases)，按主机架构选择 `amd64` 或 `arm64`。
 
 ```bash
-tar -xzf Ithiltir_dash_linux_amd64.tar.gz
+VERSION=0.4.2
+ARCH=amd64
+curl -fL -o "Ithiltir_dash_linux_${ARCH}.tar.gz" \
+  "https://github.com/Ithildur/Ithiltir/releases/download/${VERSION}/Ithiltir_dash_linux_${ARCH}.tar.gz"
+```
+
+解压后进入安装目录。
+
+```bash
+tar -xzf "Ithiltir_dash_linux_${ARCH}.tar.gz"
 cd Ithiltir-dash
+```
+
+在使用 systemd 的主机上安装服务。
+
+```bash
 sudo bash install_dash_linux.sh --lang zh --service-manager=systemd
 ```
 

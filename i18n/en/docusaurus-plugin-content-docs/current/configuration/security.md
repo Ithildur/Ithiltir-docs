@@ -7,7 +7,7 @@ title: Security Config
 
 ## Admin Credentials
 
-Set the admin password only through:
+Dash reads the admin password from `monitor_dash_pwd`. The installer sets it in the systemd service environment.
 
 ```bash
 export monitor_dash_pwd='<password>'
@@ -31,7 +31,7 @@ Production deployments should expose Dash through HTTPS at one root URL. Refresh
 
 ## Node Secrets
 
-Nodes authenticate with `X-Node-Secret`. Use a distinct secret per node. After trimming, secrets must contain 8–128 Unicode characters.
+Nodes use `X-Node-Secret` for identity checks, reporting and [protected downloads](../components/dash/deploy.md). Keep secrets out of browser code, public files and logs. Use a distinct secret per node. After trimming, secrets must contain 8–128 Unicode characters.
 
 To rotate a secret, update the node in Dash, update the node's local `report.yaml`, and restart the node service.
 

@@ -5,8 +5,6 @@ title: Release Notes
 
 # Release Notes
 
-Release Notes record version changes that affect deployment, upgrades, configuration, APIs, and runtime behavior.
-
 ## Dash
 
 ### 0.4.2

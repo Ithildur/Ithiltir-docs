@@ -4,35 +4,15 @@ slug: /Config/Access
 
 # 访问控制
 
-Ithiltir 有三类访问者：管理员、匿名访客和节点。
-
 ## 管理员
 
-管理员通过：
+管理员在 `/login` 使用[管理员密码](./security.md)登录。直接调用 `POST /api/auth/login` 时，提交 `password` 和 `persistence`。后者可选 `session` 或 `persistent`。
 
-```text
-POST /api/auth/login
-```
-
-使用 `monitor_dash_pwd` 登录。直接调用登录 API 时，请求体必须包含 `password` 和 `persistence`，其中 `persistence` 为 `session` 或 `persistent`。登录后使用 Bearer access token 调用管理 API，refresh/logout 使用 refresh cookie 和 `X-CSRF-Token`。
-
-`monitor_dash_pwd` 至少包含 8 个可见 ASCII 字符且不得含空白。Refresh cookie 使用 `SameSite=Strict`。
-
-管理 API：
-
-```text
-/api/admin/*
-```
-
-都要求：
-
-```text
-Authorization: Bearer <access_token>
-```
+访问 `/api/admin/*` 必须携带 `Authorization: Bearer <access_token>`。刷新和登出请求需要 refresh cookie（`SameSite=Strict`）和 `X-CSRF-Token`。
 
 ## 匿名访客
 
-匿名历史指标、流量统计、Uptime 和 PVE 分别控制：
+访客只能查看 `is_guest_visible=true` 的节点。历史指标、流量统计、在线率和虚拟机快照各有独立开关。
 
 | 设置 | 作用 | 允许值 |
 | --- | --- | --- |
@@ -41,8 +21,6 @@ Authorization: Bearer <access_token>
 | `uptime_guest_visible` | 卡片 Uptime 和小时明细匿名访问 | `true`、`false`，默认 `true` |
 | `pve_guest_visible` | 当前 VM 快照匿名访问 | `true`、`false`，默认 `false` |
 | `pve_guest_names_visible` | 游客快照显示 VM 名称 | `true`、`false`，默认 `false` |
-
-游客只能读取 `is_guest_visible=true` 的节点。PVE 和 Uptime 各有独立的访问开关。
 
 `GET /api/statistics/access` 将流量设置映射为响应字段 `traffic_guest_access_mode`。
 
@@ -71,24 +49,7 @@ Authorization: Bearer <access_token>
 
 ## 节点鉴权
 
-节点调用：
-
-```text
-/api/node/identity
-/api/node/metrics
-/api/node/static
-/api/node/virt
-```
-
-必须携带：
-
-```text
-X-Node-Secret: <node-secret>
-```
-
-节点 secret 在管理台创建节点后生成。secret 不应暴露给浏览器。
-
-节点 secret trim 后必须包含 8～128 个 Unicode 字符。每个节点应使用独立 secret。
+调用 `/api/node/identity`、`/api/node/metrics`、`/api/node/static` 和 `/api/node/virt` 时，必须携带 `X-Node-Secret: <node-secret>`。创建节点后，可在管理台获取该节点的[上报密钥](./security.md#节点-secret)。
 
 ## 可见性规则
 

@@ -4,40 +4,16 @@ slug: /Install/AllInOne
 
 # 单机生产部署
 
-标准生产部署在一台 Linux 服务器上运行 Dash、PostgreSQL（含 TimescaleDB 扩展）和 Redis。浏览器与节点通过同机的 Nginx 或 Caddy 访问 Dash。
-
-## 拓扑
-
-```text
-Browser/Node
-    |
-HTTPS
-    |
-Nginx/Caddy
-    |
-127.0.0.1:8080
-    |
-Ithiltir Dash
-    |
-+------------------+
-| PostgreSQL       |
-| TimescaleDB      |
-| Redis            |
-+------------------+
-```
-
-Dash 仍是单实例。不要在同一数据库前启动多个 Dash 写实例。
+在一台 Linux 主机上运行一个 Dash 实例、PostgreSQL（含 TimescaleDB）和 Redis。浏览器和节点通过本机的 Nginx 或 Caddy 访问 Dash。每套数据库只允许一个 Dash 实例写入。
 
 ## 系统准备
-
-确认系统：
 
 ```bash
 uname -m
 systemctl --version
 ```
 
-不需要先手工安装数据库和 Redis。发布包安装脚本会在支持的发行版上准备 PostgreSQL 16+、TimescaleDB 和 Redis；Debian/Ubuntu 会走 `apt-get` 和对应仓库。
+在[支持的发行版](./requirements.md)上，安装器按需准备 PostgreSQL 16+、TimescaleDB 和 Redis。离线或受限环境需提前准备依赖。
 
 Dash 通过回环地址连接本机 PostgreSQL 和 Redis。
 
@@ -50,20 +26,15 @@ redis:
 
 ## 安装 Dash
 
+[下载 Linux 发布包](./dash-linux.md)。以下命令以 `amd64` 为例。
+
 ```bash
 tar -xzf Ithiltir_dash_linux_amd64.tar.gz
 cd Ithiltir-dash
 sudo bash install_dash_linux.sh --lang zh --service-manager=systemd
 ```
 
-安装脚本会准备：
-
-- `/opt/Ithiltir-dash`。
-- `/opt/Ithiltir-dash/configs/config.local.yaml`。
-- `dash.service`。
-- PostgreSQL 16+、TimescaleDB 和 Redis。
-
-不同发行版的包管理器和仓库处理见 [安装 Dash](./dash-linux.md)。
+安装目录为 `/opt/Ithiltir-dash/`。安装时按提示配置公开地址和可信代理。
 
 ## 配置公开地址
 

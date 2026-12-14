@@ -1,96 +1,83 @@
 ---
 slug: /
 title: Documentation Index
+hide_table_of_contents: true
 ---
 
 # Documentation Index
-
-Dash collects reports from multiple hosts in one dashboard. For a single machine, Ithiltir-node can serve a local monitoring page on its own.
-
-## Read by Goal
-
-| I want to | Start here |
-| --- | --- |
-| See metrics from my first server | [Install Dash and enroll a node](get-started/quick-start.md) |
-| Inspect this host without a control server | [Run Node in local mode](components/node/local.md) |
-| Add machines to an existing dashboard | [Node rollout](installation/node-rollout.md) |
-| Publish a dashboard under my own name | [Site branding](configuration/themes.md#site-branding) and [guest access](configuration/access.md) |
-| Find out why a node is offline | [Logs](operations/logging.md) and [troubleshooting](operations/troubleshooting.md) |
-| Integrate a client or collector | [Dash HTTP API](reference/dash-api.md) and [node reporting protocol](reference/node-protocol.md) |
-
-## Documentation Sections
 
 <div className="guideDirectory">
 
 <section>
 
-### Overview
+## Get started
 
-[About Ithiltir](overview/about.md) introduces Dash and Node. [Architecture](overview/architecture.md) traces reports from collection to storage and the dashboard.
-
-</section>
-
-<section>
-
-### Installation
-
-Start with the [deployment options](installation/index.md) and [requirements](installation/requirements.md). Use the [production checklist](installation/production-deployment.md) to verify the proxy, service and node connections.
+- [About Ithiltir](overview/about.md)
+- [Connect your first node](get-started/quick-start.md)
+- [Run Node locally](components/node/local.md)
+- [Architecture](overview/architecture.md)
 
 </section>
 
 <section>
 
-### Configuration Manual
+## Deployment and upgrades
 
-The [configuration overview](configuration/index.md) identifies where each setting is stored. For accounting and notifications, see [traffic](configuration/traffic.md), [alert rules](configuration/alerts.md) and [notification channels](configuration/notifications.md).
-
-</section>
-
-<section>
-
-### Operations
-
-Use the [operations guide](operations/index.md) for routine checks. Review [retention](operations/data-retention.md) and [backup and restore](operations/backup-restore.md) before changing storage.
+- [Deployment options](installation/index.md)
+- [Requirements](installation/requirements.md)
+- [Enroll multiple nodes](installation/node-rollout.md)
+- [Upgrade Dash](installation/upgrade.md)
+- [Release notes](release-notes.md)
 
 </section>
 
 <section>
 
-### Reference
+## Configuration
 
-Look up command flags, payload fields and error codes in the [reference manual](reference/index.md). The [metrics schema](reference/metrics-schema.md) describes the values a node reports.
-
-</section>
-
-<section>
-
-### Components
-
-Read the [Dash](components/dash/index.md) and [Node](components/node/index.md) guides for component-specific commands, configuration and update behavior.
+- [Config files and admin settings](configuration/index.md)
+- [Guest access](configuration/access.md)
+- [Traffic and billing cycles](configuration/traffic.md)
+- [Alert rules](configuration/alerts.md)
+- [Notification channels](configuration/notifications.md)
+- [Branding and themes](configuration/themes.md)
 
 </section>
 
 <section>
 
-### Development Guides
+## Operations
 
-The [development guides](guides/index.md) cover [running from source](guides/source-development.md), [building packages](guides/build.md) and [writing themes](guides/theme-authoring.md).
-
-</section>
-
-<section>
-
-### Release Notes
-
-Before an upgrade, read the [release notes](release-notes.md) and [upgrade procedure](installation/upgrade.md).
+- [Maintenance](operations/index.md)
+- [Service status and logs](operations/logging.md)
+- [Troubleshooting](operations/troubleshooting.md)
+- [Data retention](operations/data-retention.md)
+- [Backup and restore](operations/backup-restore.md)
 
 </section>
 
 <section>
 
-### Contributing and Releases
+## Components and reference
 
-Contributors can consult the [development guidelines](guides/development-guidelines.md), [AI policy](contributing/ai-policy.md) and [release process](contributing/releases.md).
+- [Ithiltir Dash](components/dash/index.md)
+- [Ithiltir-node](components/node/index.md)
+- [Commands and data structures](reference/index.md)
+- [Dash HTTP API](reference/dash-api.md)
+- [Node reporting protocol](reference/node-protocol.md)
+
+</section>
+
+<section>
+
+## Development and contributions
+
+- [Developer guides](guides/index.md)
+- [Run from source](guides/source-development.md)
+- [Build release packages](guides/build.md)
+- [Build a theme](guides/theme-authoring.md)
+- [AI policy](contributing/ai-policy.md)
+- [Release process](contributing/releases.md)
 
 </section>
 

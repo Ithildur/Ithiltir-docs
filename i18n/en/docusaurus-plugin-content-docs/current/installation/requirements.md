@@ -17,7 +17,7 @@ title: Requirements
 | Disk | SSD/NVMe recommended; 40 GB starting point |
 | Time sync | NTP, chrony, or systemd-timesyncd must be enabled |
 
-These are runtime dependencies. The release installer detects and reuses or prepares them where supported.
+The installer reuses compatible dependencies and installs missing ones on supported distributions.
 
 ## Linux Installer Scope
 

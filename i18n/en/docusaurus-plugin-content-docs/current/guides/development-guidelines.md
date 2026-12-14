@@ -5,8 +5,6 @@ title: Development Guidelines
 
 # Development Guidelines
 
-This page applies to changes in Ithiltir, Ithiltir-node, the documentation site, and release scripts.
-
 ## Principles
 
 - Keep existing user-visible behavior compatible.
@@ -16,8 +14,6 @@ This page applies to changes in Ithiltir, Ithiltir-node, the documentation site,
 - Code and documentation must not present unimplemented behavior as fact.
 
 ## Public Contracts
-
-The following are public contracts:
 
 - Dash HTTP API paths, methods, request fields, response fields, and error codes.
 - Ithiltir-node report protocol, CLI flags, install script behavior, and local mode behavior.
@@ -34,13 +30,11 @@ When a public contract changes, update the corresponding documentation. If compa
 - Do not document temporary development commands, debug fields, or unstable interfaces.
 - Error codes should be stable, matchable, and documented with their trigger conditions.
 - Configuration defaults must match code defaults.
-- UI state refactors, frontend store migrations, hook changes, and similar internal implementation details do not belong in user documentation unless they change user-visible behavior.
+- Document frontend refactors only when user-visible behavior changes.
 
 ## Testing Requirements
 
-Not every change requires a new unit test.
-
-Add tests or validate through a real path when a change affects:
+Add tests or exercise the affected workflow for changes in these areas.
 
 - Public APIs, CLI behavior, configuration parsing, or error semantics.
 - Database migrations, serialization, aggregation, retention policy, or billing cycles.

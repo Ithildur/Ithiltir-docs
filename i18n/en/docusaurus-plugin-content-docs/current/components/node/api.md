@@ -5,8 +5,6 @@ title: Node API
 
 # Node HTTP API
 
-This page defines the wire protocol between Ithiltir-node and Dash, and the local endpoints provided by Local mode.
-
 ## HTTP Endpoints
 
 `/api/node/*` endpoints are served by Dash. Ithiltir-node calls them in Push mode; the node itself does not serve these paths.
