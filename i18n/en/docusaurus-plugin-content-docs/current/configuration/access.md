@@ -22,7 +22,7 @@ Guests can only see nodes with `is_guest_visible=true`. History and traffic each
 | Brand | Allowed | Always public |
 | Front metrics | Guest-visible nodes only | Controlled by node visibility |
 | Groups | Guest-visible scope | Controlled by node visibility |
-| Online rate | Guest-visible nodes only | Controlled by node visibility |
+| Sample-based online rate `/api/metrics/online` (deprecated) | Guest-visible nodes only | Controlled by node visibility |
 | Uptime and hourly details | Guest-visible nodes only | `uptime_guest_visible=true` + guest-visible node |
 | History metrics | Disabled | `history_guest_access_mode=by_node` + guest-visible node |
 | Traffic statistics | Disabled | Traffic `guest_access_mode=by_node` + guest-visible node |

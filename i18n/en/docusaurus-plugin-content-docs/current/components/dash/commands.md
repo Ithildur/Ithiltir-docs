@@ -26,9 +26,7 @@ Common options:
 env DASH_HOME=/opt/Ithiltir-dash /opt/Ithiltir-dash/bin/dash migrate -config /opt/Ithiltir-dash/configs/config.local.yaml
 ```
 
-Run migrations after manual binary replacement, backup restore, or database connection changes.
-
-Migration is forward-only, skips Redis config, and creates `$DASH_HOME/configs/notify-config.key` when notification encryption is introduced.
+An empty database starts at `0013`. For existing schemas below `0013`, run the [legacy upgrade](../../installation/upgrade.md#legacy-migration) first. `dash migrate` applies forward migrations, synchronizes TimescaleDB retention policies and skips Redis configuration. Keep `DASH_HOME` set to the original installation directory so Dash can find the notification key.
 
 ## Redis Check
 

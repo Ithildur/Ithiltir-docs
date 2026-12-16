@@ -5,7 +5,7 @@ title: Source Development
 
 # Source Development
 
-Use Go 1.27.3+ for Dash and Bun 1.3.11 for the frontend. Prepare PostgreSQL 16+ and a matching TimescaleDB extension. Redis 6.2.0+ is the default. For local development you can use `--no-redis`.
+Use Go 1.27.3+ for Dash and Bun 1.3.11 for the frontend. PostgreSQL 18 is the development baseline. CI also tests 16 and 17. Install the TimescaleDB extension built for your PostgreSQL major version. Redis 6.2.0+ is the default. For local development you can use `--no-redis`.
 
 ## Run Dash from Source
 

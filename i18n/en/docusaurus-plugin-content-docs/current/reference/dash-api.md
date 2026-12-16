@@ -45,7 +45,7 @@ Error format:
 | `GET` | `/api/front/metrics` | Optional Bearer | Current front metrics |
 | `GET` | `/api/front/metrics/{id}` | Optional Bearer | Current metrics for one node |
 | `GET` | `/api/front/groups` | Optional Bearer | Front groups |
-| `GET` | `/api/metrics/online` | Optional Bearer | Online rate |
+| `GET` | `/api/metrics/online` | Optional Bearer | Deprecated sample-based online rate |
 | `GET` | `/api/metrics/uptime` | Optional Bearer | Uptime for the latest 45 calendar days |
 | `GET` | `/api/metrics/uptime/day` | Optional Bearer | 24 hourly rates for one calendar day |
 | `GET` | `/api/metrics/history` | Optional Bearer | History metrics |
@@ -62,11 +62,15 @@ Optional Bearer endpoints treat invalid Bearer tokens as anonymous requests.
 
 ## Node Uptime
 
+Dashboard cards use `/api/metrics/uptime` for daily uptime and request `/api/metrics/uptime/day` when a day is expanded. Both endpoints use observed durations.
+
+`GET /api/metrics/online` is **deprecated**. Supply `server_id` and `range` (`24h` or `7d`). This endpoint calculates rates from sample counts and returns the `Deprecation: @1797292800` header. Guests can query guest-visible nodes. New clients should use the uptime endpoints above.
+
 - `GET /api/metrics/uptime` (also with a trailing slash) returns `{enabled, timezone, generated_at, warning_sla, error_sla, nodes}`. Each node has a string `server_id` and 45 `days`, oldest first including today. Each day has `date` (`YYYY-MM-DD`), `percent` (0–100 or `null`), and `observed_ms` (observed milliseconds). Dates follow `app.timezone`, or the server's local timezone when unset. All dates are present even when no observations exist.
 - Authenticated callers receive all non-deleted nodes. Guests receive only guest-visible nodes when `uptime_guest_visible` is enabled; otherwise the daily endpoint returns `200` with `enabled: false` and an empty node list. SLA thresholds come from system settings and do not affect sampling.
 - `GET /api/metrics/uptime/day?server_id=<id>&date=YYYY-MM-DD` (also `/day/`) returns `{date, hours, observed_ms}`. Both arrays have 24 entries indexed by local clock hour. Missing or future hours have a `null` percentage and zero observed milliseconds. On a daylight-saving transition, a skipped hour is unknown and repeated clock hours combine their durations. Disabled guest access returns `403 forbidden`; hidden, deleted, and absent nodes return `404 not_found` to guests. Invalid IDs or dates outside the same 45-day window return `400 invalid_request`; database failures return `503 service_unavailable`.
-- Percentages are `100 × online milliseconds / observed milliseconds`, weighted by duration. A report covers the interval from its server receive time until `app.node_offline_threshold` later; overlapping intervals count once. The first current-metrics row starts the node's observation window. Only completed minutes are included, normally finalized six seconds after each minute boundary; current-day and current-hour values can lag by about one minute plus that delay. Missing minutes are unknown and excluded from the denominator. A percentage is not proof of complete coverage; `observed_ms` reports how much was observed. The existing `/api/metrics/online` retains its previous contract and data source.
-- The dashboard refreshes daily uptime independently every 60 seconds, and loads hour details only for an expanded day. Disabling guest access hides uptime; logging out discards authenticated uptime state.
+- Percentages are `100 × online milliseconds / observed milliseconds`, weighted by duration. A report covers the interval from its server receive time until `app.node_offline_threshold` later; overlapping intervals count once. The first current-metrics row starts the node's observation window. Only completed minutes are included, normally finalized six seconds after each minute boundary; current-day and current-hour values can lag by about one minute plus that delay. Missing minutes are unknown and excluded from the denominator. A percentage is not proof of complete coverage; `observed_ms` reports how much was observed.
+- The dashboard refreshes daily uptime every 60 seconds. Disabling guest access hides uptime; logging out discards authenticated uptime state.
 
 ## Auth Sessions
 

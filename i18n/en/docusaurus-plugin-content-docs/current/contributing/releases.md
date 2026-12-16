@@ -76,6 +76,7 @@ Dash packages include:
 
 - `release.env`.
 - `bin/dash`.
+- `tools/migrate-legacy` for [upgrading schemas `0001`–`0012` to `0013`](../installation/upgrade.md#legacy-migration).
 - `configs/config.example.yaml` only.
 - `dist/index.html` and `dist/theme-bootstrap.js`.
 - `install_dash_linux.sh`.

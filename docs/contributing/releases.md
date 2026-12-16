@@ -75,6 +75,7 @@ Dash 发布包包含：
 
 - `release.env`。
 - `bin/dash`。
+- `tools/migrate-legacy`，用于将 `0001`～`0012` 的旧库迁移到 `0013`。
 - `configs/config.example.yaml`。
 - `dist/index.html` 和 `dist/theme-bootstrap.js`。
 - `install_dash_linux.sh`。
@@ -88,7 +89,7 @@ Node 安装脚本嵌入 `bin/dash`。启动 Dash 后，客户端通过 `/deploy/
 
 发布包只包含 `configs/config.example.yaml`，不得包含 `config.local.yaml`、本机凭据或通知配置密钥。
 
-发布包里的安装脚本负责首次安装。`apt-get` 系统会尝试准备 PostgreSQL 16、匹配主版本的 TimescaleDB 和 Redis。后续版本变化由 `dash update` 负责，`update_dash_linux.sh` 只是兼容包装。
+发布包里的安装脚本负责首次安装。新装默认使用 PostgreSQL 18，已有 PostgreSQL 16 或 17 时沿用原主版本。后续升级按[数据库版本](../installation/upgrade.md#schema-version)选择更新方式。
 
 发布工作流运行 Go 测试、前端检查和构建，再调用打包脚本生成归档。打包脚本根据实际收到的文件生成摘要。受管更新器会拒绝缺少必需文件、包含空的必需文件或版本、摘要不匹配的发布包。
 

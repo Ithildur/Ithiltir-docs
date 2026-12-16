@@ -4,7 +4,58 @@ slug: /Install/Upgrade
 
 # 升级
 
-Dash 数据库迁移只支持向前升级。先[备份数据](../operations/backup-restore.md)，核对当前版本到目标版本之间的变更，再执行 [Dash 更新命令](#dash-更新命令)。[Node 可单独升级](#node-升级)。
+Dash 数据库只支持向前迁移。升级前先[备份数据](../operations/backup-restore.md)，核对当前版本到目标版本之间的变更。[Node 可单独升级](#node-升级)。
+
+## 确认数据库版本 {/* #schema-version */}
+
+新装空库可直接安装。升级已有实例时，在 Dash 使用的数据库中查询已应用的迁移版本。
+
+```sql
+SELECT max(version_id)
+FROM goose_db_version
+WHERE is_applied;
+```
+
+| 版本 | 升级方式 |
+| --- | --- |
+| 空库 | [安装 Dash](./dash-linux.md) 时创建 `0013` 基线，再应用后续迁移 |
+| `0001–0012` | 停止 Dash，用新版包中的[旧库迁移工具](#legacy-migration)升到 `0013` |
+| `0013+` | 受管安装执行 [Dash 更新命令](#dash-更新命令)。手工部署先停止旧进程，用新版 `dash migrate` 迁移后启动新版 Dash |
+
+Dash 更新不会升级 PostgreSQL 主版本。迁移 `0018` 删除当前指标表的采集时间索引，PostgreSQL 16 和 17 均可继续使用。
+
+应用 `0018` 后，最高支持 `0017` 或更早版本的 Dash 会拒绝启动。回退时需一起恢复升级前的数据库、密钥和对应版本的程序。
+
+## 旧库迁移到 0013 {/* #legacy-migration */}
+
+仅适用于 `0001`～`0012`。从 `0.2.7` 升级时，先核对[配置和磁盘空间](#从-027-升级)。`0.2.7` 及更早版本的 Dash 没有 `update` 子命令。旧版 `update_dash_linux.sh` 在替换文件时会删除通知密钥，请勿使用。
+
+停止 Dash，分别备份数据库和已有的 `configs/notify-config.key`。将适合主机架构的新版安装包解压到独立目录，进入其中的 `Ithiltir-dash/`。以下命令均从该目录运行。`DASH_HOME` 必须指向原安装目录，`-config` 只指定配置文件，不能指定密钥目录。
+
+```bash
+sudo env DASH_HOME=/opt/Ithiltir-dash \
+  ./tools/migrate-legacy \
+  -config /opt/Ithiltir-dash/configs/config.local.yaml
+```
+
+工具完成迁移后停在 `0013`。跨越 `0011` 时，单独备份生成的 `$DASH_HOME/configs/notify-config.key`。服务器和磁盘原始指标的清理任务会等到新版 Dash 读取配置后再启用。默认保留 8 天，需要保留更久时先在原配置中设置 [`database.metrics_raw_retention_days`](../operations/data-retention.md)。
+
+**受管安装**使用新版包中的更新命令下载目标版本、迁移并切换版本。确认更新成功后，启动之前手动停止的服务。
+
+```bash
+sudo env DASH_HOME=/opt/Ithiltir-dash \
+  ./bin/dash update
+```
+
+**手工部署**使用新版包完成迁移，保留原配置和密钥，部署并启动同一包中的 Dash。
+
+```bash
+sudo env DASH_HOME=/opt/Ithiltir-dash \
+  ./bin/dash migrate \
+  -config /opt/Ithiltir-dash/configs/config.local.yaml
+```
+
+中断后重新查询数据库版本。低于 `0013` 时排除故障并重跑工具，达到 `0013` 后只需继续对应的新版步骤。受管更新提示需要恢复时，在新版包目录执行 `sudo env DASH_HOME=/opt/Ithiltir-dash ./bin/dash update recover`。
 
 ## 从 0.4.1 升级到 0.4.2
 
@@ -54,30 +105,11 @@ Goose 不会重跑已经执行的 `0014`。已使用时长结构的预发布实�
 - Redis 实际服务端为 `6.2.0+`，并允许配置账号执行 `PING` 和 `INFO server`。
 - PostgreSQL 与 TimescaleDB 使用相同 PostgreSQL 主版本。
 
-升级前至少备份 PostgreSQL、`configs/config.local.yaml`、`themes` 和 `install_id`。迁移成功后还必须备份新生成的 `configs/notify-config.key`。该密钥必须与 PostgreSQL 分开保存。
+停止 Dash 后，备份 PostgreSQL、`configs/config.local.yaml`、`themes`、`install_id` 及已有的通知密钥。按[旧库迁移步骤](#legacy-migration)操作，迁移期间不得并行运行其他迁移命令。
 
-迁移期间会临时解压保留期内的磁盘指标时间分块，并重建连续聚合。数据库必须预留额外的临时空间。迁移完成后会恢复压缩策略，符合条件的时间分块随后重新压缩。
+迁移会暂停相关 TimescaleDB 后台任务，等待正在执行的任务结束，临时解压保留期内的磁盘指标分块并重建连续聚合。请预留额外磁盘空间。迁移完成后会恢复压缩策略，符合条件的分块随后重新压缩。
 
-更新器按以下顺序执行升级：
-
-1. 停止 Dash。
-2. 串行执行数据库迁移。
-3. 启动新版本。
-
-迁移会依次回填最近 16 天的 15 分钟聚合和最近 31 天的 1 小时聚合。执行时间取决于现有数据量。
-
-已有原始数据分块不会重新切分。1 小时时间分块仅用于迁移后写入的数据。新的原始数据保留策略只在回填成功后启用。
-
-迁移会暂停相关 TimescaleDB 后台任务，并等待正在运行的任务结束。无需手工暂停 TimescaleDB，但不得同时运行其他数据库迁移命令。
-
-从旧平铺安装布局发起第一次升级时，使用当前安装中的兼容脚本：
-
-```bash
-sudo bash /opt/Ithiltir-dash/update_dash_linux.sh --check
-sudo bash /opt/Ithiltir-dash/update_dash_linux.sh -y --lang zh
-```
-
-第一次升级完成后，安装目录会迁移到 `releases/<version>` + `current` 布局。后续使用原生更新命令。
+工具依次回填最近 16 天的 15 分钟聚合和最近 31 天的 1 小时聚合。耗时取决于数据量。已有原始数据分块不会重新切分，1 小时分块仅用于迁移后写入的数据。
 
 ## Dash 更新命令
 
@@ -138,7 +170,7 @@ sudo /opt/Ithiltir-dash/bin/dash update recover
 `goose_db_version` 是唯一 schema 版本来源：
 
 - Dash 正常启动要求数据库版本与二进制内置迁移完全一致。
-- `dash migrate` 推进较旧 schema。
+- `dash migrate` 初始化空库或从 `0013` 及以上版本向前迁移。
 - `dash migrate` 拒绝较新 schema。
 - schema 前移后不支持启动旧 Dash 二进制，也不支持降级安装。
 

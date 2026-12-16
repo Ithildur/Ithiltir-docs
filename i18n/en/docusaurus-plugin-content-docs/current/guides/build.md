@@ -53,7 +53,7 @@ Common options:
 | `--zip` | Write a ZIP archive (requires the `zip` command) |
 | `--tar-gz` | Write a tar.gz archive |
 
-Each target has its own unpacked directory under `<OUT_DIR>/<os>/<arch>/Ithiltir-dash/`. Archives are written directly to `<OUT_DIR>/`.
+Each target directory under `<OUT_DIR>/<os>/<arch>/Ithiltir-dash/` contains `bin/dash` and the [legacy upgrade tool](../installation/upgrade.md#legacy-migration) `tools/migrate-legacy` built for that platform. Archives are written directly to `<OUT_DIR>/`.
 
 Dash release packages currently target Linux amd64 and Linux arm64. macOS and Windows deploy assets are for nodes.
 

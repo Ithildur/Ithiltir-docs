@@ -36,7 +36,7 @@ Redis is optional for backup. Redis loss affects sessions and frontend caches. P
 
 ## Restore Dash
 
-Install a compatible release and run `systemctl stop dash.service`. Extract the configuration archive into an empty directory. Place the matching `notify-config.key` there and restore the files.
+Install a compatible release and run `systemctl stop dash.service`. Extract the configuration archive into an empty directory. Place the matching `notify-config.key` there and restore the files. If the backup predates `0011` and no key had been created, skip the two commands involving the key.
 
 ```bash
 cp configs/config.local.yaml /opt/Ithiltir-dash/configs/config.local.yaml
@@ -51,6 +51,11 @@ Restore to an empty database. Replace `ithiltir` and `YYYYMMDDhhmmss` with the t
 
 ```bash
 pg_restore -d ithiltir ithiltir-YYYYMMDDhhmmss.dump
+```
+
+[Check the restored schema version](../installation/upgrade.md#schema-version). For `0001`–`0012`, use the [legacy migration tool](../installation/upgrade.md#legacy-migration) to reach `0013` and back up any newly generated key. Complete the remaining migrations with the new Dash.
+
+```bash
 env DASH_HOME=/opt/Ithiltir-dash /opt/Ithiltir-dash/bin/dash migrate -config /opt/Ithiltir-dash/configs/config.local.yaml
 systemctl start dash.service
 ```

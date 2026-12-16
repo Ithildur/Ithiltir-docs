@@ -23,9 +23,19 @@ dash [-debug] [--no-redis]
 dash migrate [-config path] [-debug]
 ```
 
-迁移只向前推进旧 schema，并拒绝高于当前二进制的 schema。命令不加载 Redis 配置，也不连接 Redis。
+空库从 `0013` 初始化，再应用后续迁移。已有数据库从 `0013` 及以上版本向前迁移。命令拒绝高于当前二进制的数据库版本，不加载或连接 Redis。
 
-通知配置加密迁移会创建 `$DASH_HOME/configs/notify-config.key`。密钥存在且数据库已有密文时，不会自动替换密钥。
+新装时，`dash migrate` 沿用已有的 `$DASH_HOME/configs/notify-config.key`，缺失时创建。已有通知密文时，必须恢复匹配的密钥。
+
+### 旧库迁移工具
+
+```bash
+sudo env DASH_HOME=/opt/Ithiltir-dash \
+  ./tools/migrate-legacy \
+  -config /opt/Ithiltir-dash/configs/config.local.yaml
+```
+
+仅接受 `0001`～`0012`，要求显式设置 `DASH_HOME`。工具从新版安装包目录执行，完成后停在 `0013`。启动前还要按[旧库升级步骤](../installation/upgrade.md#legacy-migration)完成剩余迁移。
 
 ## Redis 检查
 

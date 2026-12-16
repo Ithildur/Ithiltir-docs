@@ -57,7 +57,7 @@ slug: /Config/Access
 | --- | --- | --- |
 | 品牌信息 `/api/front/brand` | 可见 | 不需要配置 |
 | 前台节点列表和指标 | 只显示游客可见节点 | 节点 `is_guest_visible=true` |
-| 在线率 `/api/metrics/online` | 只显示游客可见节点 | 节点 `is_guest_visible=true` |
+| 旧版样本在线率 `/api/metrics/online`（已废弃） | 只显示游客可见节点 | 节点 `is_guest_visible=true` |
 | Uptime `/api/metrics/uptime` 和 `/day` | 只显示游客可见节点 | `uptime_guest_visible=true` + 节点可见 |
 | 历史指标 `/api/metrics/history` | 禁止 | `history_guest_access_mode=by_node` + 节点可见 |
 | 流量统计 `/api/statistics/traffic/*` | 禁止 | 流量设置 `guest_access_mode=by_node` + 节点可见 |

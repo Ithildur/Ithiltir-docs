@@ -41,7 +41,7 @@ Redis 可选。Redis 丢失会影响在线会话和前台缓存，但持久化�
 systemctl stop dash.service
 ```
 
-3. 在空目录解压配置归档，把匹配的 `notify-config.key` 放在该目录中。恢复文件并设置权限。
+3. 在空目录解压配置归档，把匹配的 `notify-config.key` 放在该目录中。若备份早于 `0011` 且尚未生成密钥，跳过下方两条涉及密钥文件的命令。恢复文件并设置权限。
 
 ```bash
 cp configs/config.local.yaml /opt/Ithiltir-dash/configs/config.local.yaml
@@ -58,7 +58,7 @@ chmod 0600 /opt/Ithiltir-dash/configs/notify-config.key
 pg_restore -d ithiltir --clean --if-exists ithiltir-YYYYMMDDhhmmss.dump
 ```
 
-5. 执行迁移：
+5. [确认恢复后的数据库版本](../installation/upgrade.md#schema-version)。`0001`～`0012` 先按[旧库迁移步骤](../installation/upgrade.md#legacy-migration)升到 `0013` 并备份新生成的密钥。使用新版 Dash 完成剩余迁移。
 
 ```bash
 env DASH_HOME=/opt/Ithiltir-dash \

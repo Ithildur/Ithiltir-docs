@@ -44,7 +44,7 @@ slug: /Reference/DashAPI
 | `GET` | `/api/front/metrics` | 可选 Bearer | 当前看板指标 |
 | `GET` | `/api/front/metrics/{id}` | 可选 Bearer | 指定节点的当前指标 |
 | `GET` | `/api/front/groups` | 可选 Bearer | 前台分组 |
-| `GET` | `/api/metrics/online` | 可选 Bearer | 在线率 |
+| `GET` | `/api/metrics/online` | 可选 Bearer | 已废弃，按上报样本数计算在线率 |
 | `GET` | `/api/metrics/uptime` | 可选 Bearer | 最近 45 个自然日的 Uptime |
 | `GET` | `/api/metrics/uptime/day` | 可选 Bearer | 指定日期的 24 小时 Uptime |
 | `GET` | `/api/metrics/history` | 可选 Bearer | 历史指标 |
@@ -61,11 +61,15 @@ Bearer 可选端点会把无效 Bearer 当作匿名请求。
 
 ## 节点 Uptime
 
+看板卡片使用 `/api/metrics/uptime` 展示每日在线率，展开某天时通过 `/api/metrics/uptime/day` 读取小时明细。两个接口都按观测时长计算。
+
+旧接口 `GET /api/metrics/online` **已废弃**。查询时传入 `server_id` 和 `range`（`24h` 或 `7d`）。该接口按上报样本数计算在线率，响应头包含 `Deprecation: @1797292800`。游客可查询游客可见节点。新客户端请使用上述 Uptime 接口。
+
 - `GET /api/metrics/uptime`（兼容尾斜线）返回 `{enabled, timezone, generated_at, warning_sla, error_sla, nodes}`。每个节点包含字符串 `server_id` 和按日期升序排列的 45 个 `days`，包括今天；每天包含 `date`（`YYYY-MM-DD`）、`percent`（0～100 或 `null`）和 `observed_ms`（已观测毫秒数）。日期使用 `app.timezone`，未配置时使用服务端本地时区；没有观测的日期也始终返回。
 - 已认证请求返回全部未删除节点。游客只有在 `uptime_guest_visible` 开启时才能读取游客可见节点；关闭时日统计返回 `200`、`enabled: false` 和空节点列表。SLA 阈值来自系统设置，不影响采样。
 - `GET /api/metrics/uptime/day?server_id=<id>&date=YYYY-MM-DD`（兼容 `/day/`）返回 `{date, hours, observed_ms}`，两个数组各有 24 项，按当地钟表小时索引。缺失和未来小时的百分比为 `null`、观测毫秒数为零；夏令时跳过的小时为未知，重复小时合并时长。游客访问关闭返回 `403 forbidden`；对游客，隐藏、删除或不存在的节点统一返回 `404 not_found`。节点 ID 非法或日期超出同一 45 天窗口时返回 `400 invalid_request`，数据库故障返回 `503 service_unavailable`。
-- 在线率为 `100 × 在线毫秒数 / 观测毫秒数`，按时长加权。一次上报的有效区间从服务端接收时间延续至 `app.node_offline_threshold` 之后，重叠区间只计算一次；节点首次创建当前指标行时开始统计。只计入已结束的分钟，正常在整分后 6 秒归集，今天和当前小时的值最多约滞后一分钟加归集延时。缺失分钟表示未知，不计入分母；百分比不保证覆盖完整，`observed_ms` 表明已观测时长。既有 `/api/metrics/online` 保持原有契约和数据来源。
-- 卡片的日统计独立每 60 秒刷新，仅在展开某天时加载小时明细。关闭游客访问会隐藏 Uptime；退出登录后丢弃已认证状态下读取的 Uptime 数据。
+- 在线率为 `100 × 在线毫秒数 / 观测毫秒数`，按时长加权。一次上报的有效区间从服务端接收时间延续至 `app.node_offline_threshold` 之后，重叠区间只计算一次；节点首次创建当前指标行时开始统计。只计入已结束的分钟，正常在整分后 6 秒归集，今天和当前小时的值最多约滞后一分钟加归集延时。缺失分钟表示未知，不计入分母；百分比不保证覆盖完整，`observed_ms` 表明已观测时长。
+- 卡片每 60 秒刷新日统计。关闭游客访问会隐藏 Uptime，退出登录后丢弃已认证状态下读取的 Uptime 数据。
 
 ## 认证会话
 

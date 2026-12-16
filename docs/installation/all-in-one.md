@@ -13,7 +13,7 @@ uname -m
 systemctl --version
 ```
 
-在[支持的发行版](./requirements.md)上，安装器按需准备 PostgreSQL 16+、TimescaleDB 和 Redis。离线或受限环境需提前准备依赖。
+安装器会复用本机已有的兼容依赖。离线或软件源缺少所需版本时，请先[手动安装依赖](./requirements.md#preinstall)。
 
 Dash 通过回环地址连接本机 PostgreSQL 和 Redis。
 

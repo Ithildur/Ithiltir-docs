@@ -23,20 +23,12 @@ dash [-debug] [--no-redis]
 dash migrate [-config path] [-debug]
 ```
 
-迁移会执行数据库结构变更，并同步 TimescaleDB 保留策略。
-
-迁移只向前推进 schema，不读取 Redis 配置。通知配置迁移会生成 `$DASH_HOME/configs/notify-config.key`。
-
-示例：
+空库从 `0013` 初始化。已有数据库版本低于 `0013` 时，先执行[旧库迁移](../../installation/upgrade.md#legacy-migration)。`dash migrate` 只向前迁移，同步 TimescaleDB 保留策略，跳过 Redis 配置。使用原安装目录定位通知密钥。
 
 ```bash
-dash migrate -config /opt/Ithiltir-dash/configs/config.local.yaml
-```
-
-成功输出类似：
-
-```text
-migrate: total=12 applied=1 skipped=11
+env DASH_HOME=/opt/Ithiltir-dash \
+  /opt/Ithiltir-dash/bin/dash migrate \
+  -config /opt/Ithiltir-dash/configs/config.local.yaml
 ```
 
 ## Redis 检查

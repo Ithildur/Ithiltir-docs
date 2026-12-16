@@ -8,12 +8,13 @@ slug: /Install/DashLinux
 
 ## 发布包内容
 
-格式 v1 的发布包包含：
+包含 `0013` 基线的 Linux 发布包目录如下。
 
 ```text
 Ithiltir-dash/
   release.env
   bin/dash
+  tools/migrate-legacy
   configs/config.example.yaml
   dist/index.html
   deploy/
@@ -22,6 +23,8 @@ Ithiltir-dash/
 ```
 
 `release.env` 记录 Dash 版本、内置 Node 版本、目标平台和内置 Node/runner 资产的 SHA-256。发布包不包含本机 `config.local.yaml`。
+
+`tools/migrate-legacy` 仅供[旧库升级](./upgrade.md#legacy-migration)使用。`0.4.2` 及更早的安装包不含此工具。
 
 ## 安装
 
@@ -55,7 +58,7 @@ sudo bash install_dash_linux.sh --lang zh --service-manager=none
 
 `auto` 只在 systemd 正在运行时选择 systemd。`none` 只安装文件和 `run_dash.sh`，不会注册服务、启动 Dash 或设置开机自启。
 
-安装器要求 `pgrep`。受支持的 Debian/Ubuntu 环境可以由安装器准备 PostgreSQL 16+、与 PostgreSQL 主版本匹配的 TimescaleDB 和 Redis。Alpine 必须预先准备这些服务。
+安装器要求 `pgrep`。在 Alpine、手工模式或软件源缺少所需版本时，请先[手动安装依赖](./requirements.md#preinstall)。
 
 安装器将数据库账号和数据库名自动转为小写。若输入 PostgreSQL 保留关键字（如 `User`），会提示重新输入该项。创建角色和数据库前会完成两项检查。
 
@@ -121,7 +124,7 @@ sudo /opt/Ithiltir-dash/run_dash.sh
 
 ## 生命周期边界
 
-首次安装成功后不得重复运行安装器。所有版本变化使用：
+首次安装成功后不得重复运行安装器。数据库已达到 `0013` 的受管安装使用以下命令更新。
 
 ```bash
 sudo /opt/Ithiltir-dash/bin/dash update
@@ -130,6 +133,8 @@ sudo /opt/Ithiltir-dash/bin/dash update
 安装器和更新器不得并发运行。升级、重新安装和恢复见 [升级与迁移](./upgrade.md)。
 
 ## 手工迁移
+
+以下命令适用于空库或 `0013` 及以上的数据库。`0001`～`0012` 请先按[旧库升级步骤](./upgrade.md#legacy-migration)操作。
 
 ```bash
 sudo env DASH_HOME=/opt/Ithiltir-dash \

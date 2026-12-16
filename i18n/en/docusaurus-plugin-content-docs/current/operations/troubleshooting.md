@@ -19,7 +19,7 @@ journalctl -u dash.service -n 200 --no-pager
 | Notifications | File permissions and whether `notify-config.key` exists and matches the encrypted credentials |
 | Redis | Connection, version (6.2.0+) and permission to run `PING` and `INFO server` |
 
-Run migrations if the schema is behind the binary. If the schema is newer, do not start the old binary or downgrade the database.
+[Check the schema version](../installation/upgrade.md#schema-version). If the log includes `requires tools/migrate-legacy first`, follow the [legacy upgrade procedure](../installation/upgrade.md#legacy-migration). For schemas at `0013` or later that are behind the binary, run the migration below. If the database is newer, use a matching Dash binary.
 
 ```bash
 env DASH_HOME=/opt/Ithiltir-dash \

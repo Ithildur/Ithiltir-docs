@@ -4,7 +4,7 @@ slug: /Guides/SourceDevelopment
 
 # 源码开发环境
 
-使用 Go 1.27.3+，前端使用 Bun 1.3.11。先准备 PostgreSQL 16+ 和对应版本的 TimescaleDB。默认还需要 Redis 6.2.0+，本地调试可用 `--no-redis`。
+使用 Go 1.27.3+，前端使用 Bun 1.3.11。开发基线为 PostgreSQL 18，CI 同时测试 16 和 17。安装与 PostgreSQL 主版本匹配的 TimescaleDB。默认还需要 Redis 6.2.0+，本地调试可用 `--no-redis`。
 
 ## Dash 源码运行
 

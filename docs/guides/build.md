@@ -55,7 +55,7 @@ bash scripts/package.sh \
 | `--zip` | 输出 ZIP，需要预装 `zip` 命令 |
 | `--tar-gz` | 输出 tar.gz |
 
-每个目标的安装目录为 `<OUT_DIR>/<os>/<arch>/Ithiltir-dash/`。归档写入 `<OUT_DIR>/`。
+每个目标的安装目录为 `<OUT_DIR>/<os>/<arch>/Ithiltir-dash/`，包含为该平台构建的 `bin/dash` 和[旧库迁移工具](../installation/upgrade.md#legacy-migration) `tools/migrate-legacy`。归档写入 `<OUT_DIR>/`。
 
 Dash 主控端发布包当前主要面向 Linux amd64 和 Linux arm64。macOS 与 Windows 的 deploy 资产只用于节点。
 

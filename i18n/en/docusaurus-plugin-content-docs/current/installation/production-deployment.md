@@ -31,7 +31,7 @@ Check [`/opt/Ithiltir-dash/configs/config.local.yaml`](../configuration/dash.md)
 
 ## Database Migration
 
-The release installer and updater run migrations automatically. Run a migration manually after replacing a binary by hand, restoring a backup or changing database connections.
+[Check the database version](./upgrade.md#schema-version) first. Schemas `0001`–`0012` require the legacy tool. The installer and updater migrate empty databases and schemas `0013` or later automatically. For manual deployments, backup restores or database connection changes, run the migration before starting the new Dash.
 
 ```bash
 sudo env DASH_HOME=/opt/Ithiltir-dash \

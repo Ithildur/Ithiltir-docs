@@ -21,7 +21,19 @@ Normal startup requires an exact `goose_db_version` match and successful decrypt
 dash migrate [-config path] [-debug]
 ```
 
-Migration advances older schemas and rejects newer schemas. It does not load or connect Redis. Notification encryption migration creates `$DASH_HOME/configs/notify-config.key` and never replaces a missing key when ciphertext exists.
+An empty database starts at `0013` and receives all subsequent migrations. Existing databases can advance from `0013` or later. The command rejects schemas newer than the binary and skips Redis configuration and connections.
+
+For a new database, `dash migrate` reuses `$DASH_HOME/configs/notify-config.key` or creates it if missing. Restore the matching key if encrypted notification settings already exist.
+
+### Legacy migration tool
+
+```bash
+sudo env DASH_HOME=/opt/Ithiltir-dash \
+  ./tools/migrate-legacy \
+  -config /opt/Ithiltir-dash/configs/config.local.yaml
+```
+
+Run this command from the extracted new package with an explicit `DASH_HOME`. It accepts only schemas `0001`–`0012` and stops at `0013`. Complete the [remaining upgrade steps](../installation/upgrade.md#legacy-migration) before starting Dash.
 
 ## Check Redis
 

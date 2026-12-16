@@ -21,7 +21,7 @@ auth:
 
 ## 通知配置密钥
 
-`dash migrate` 会创建：
+新装时，`dash migrate` 沿用已有密钥，缺失时创建。[旧库迁移](../installation/upgrade.md#legacy-migration)跨越 `0011` 时，由 `tools/migrate-legacy` 在原安装目录中初始化密钥。两者使用同一路径。
 
 ```text
 $DASH_HOME/configs/notify-config.key

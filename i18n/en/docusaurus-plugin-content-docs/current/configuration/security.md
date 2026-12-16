@@ -21,7 +21,7 @@ Configure `auth.jwt_signing_key` with at least 32 random bytes and no surroundin
 
 ## Notification Encryption Key
 
-`dash migrate` creates `$DASH_HOME/configs/notify-config.key`, a raw 32-byte key used for AES-256-GCM channel-config encryption. It must be a regular owner-readable-only file.
+New installations reuse `$DASH_HOME/configs/notify-config.key` or create it during `dash migrate`. When [upgrading through `0011`](../installation/upgrade.md#legacy-migration), `tools/migrate-legacy` initializes the same key in the original installation directory. Dash uses this raw 32-byte key for AES-256-GCM channel encryption. It must be a regular owner-readable-only file.
 
 Back it up separately from PostgreSQL. If ciphertext exists, never replace a missing key with a newly generated one; the stored channel credentials would be unrecoverable and Dash would refuse startup.
 

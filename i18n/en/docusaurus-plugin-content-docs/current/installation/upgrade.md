@@ -5,7 +5,58 @@ title: Upgrade
 
 # Upgrade
 
-Dash migrations are forward-only. [Back up your data](../operations/backup-restore.md) and review changes between the installed and target releases before running the [Dash update commands](#dash-update-commands). [Node upgrades](#node-upgrade) are independent.
+Dash database migrations are forward-only. [Back up your data](../operations/backup-restore.md) and review the changes between the installed and target versions. [Node upgrades](#node-upgrade) are independent.
+
+## Check the database version {/* #schema-version */}
+
+Skip this query for a new, empty database. For an existing installation, run it in the Dash database to find the last applied migration.
+
+```sql
+SELECT max(version_id)
+FROM goose_db_version
+WHERE is_applied;
+```
+
+| Schema | Procedure |
+| --- | --- |
+| Empty | [Install Dash](./dash-linux.md) to create the `0013` baseline and apply later migrations. |
+| `0001–0012` | Stop Dash and use the [legacy migration tool](#legacy-migration) from the new package to reach `0013`. |
+| `0013+` | Use the [Dash update commands](#dash-update-commands) for managed installs. For manual deployments, stop the old process, run the new `dash migrate`, then start the new Dash. |
+
+Updating Dash leaves the PostgreSQL major version unchanged. Migration `0018` drops the collection-time index on the current metrics table. PostgreSQL 16 and 17 remain supported.
+
+After `0018`, Dash binaries that support only schema `0017` or earlier refuse to start. To roll back, restore the pre-upgrade database, matching key and corresponding binary together.
+
+## Upgrade a legacy database to 0013 {/* #legacy-migration */}
+
+Use this procedure only for schemas `0001`–`0012`. If upgrading from `0.2.7`, first check [configuration and disk space](#upgrading-from-027). Dash `0.2.7` and earlier have no `update` command. Do not run the old `update_dash_linux.sh`. It deletes the notification key when replacing files.
+
+Stop Dash. Back up the database and any existing `configs/notify-config.key` separately. Extract the new package for your architecture into a separate directory. Run all commands from its `Ithiltir-dash/` directory. Set `DASH_HOME` to the original installation directory. The `-config` flag selects only the configuration file. Dash resolves the key path from `DASH_HOME`.
+
+```bash
+sudo env DASH_HOME=/opt/Ithiltir-dash \
+  ./tools/migrate-legacy \
+  -config /opt/Ithiltir-dash/configs/config.local.yaml
+```
+
+The tool stops at `0013`. If the upgrade crosses `0011`, back up the generated `$DASH_HOME/configs/notify-config.key` separately. Raw server and disk metrics cleanup stays disabled until the new Dash reads the configuration. To keep more than the default eight days, set [`database.metrics_raw_retention_days`](../operations/data-retention.md) in the original configuration before continuing.
+
+**Managed installations** use the updater in the new package to download the target version, migrate and switch releases. After a successful update, start the service you stopped manually.
+
+```bash
+sudo env DASH_HOME=/opt/Ithiltir-dash \
+  ./bin/dash update
+```
+
+**Manual deployments** run the remaining migrations with the new package. Keep the original configuration and key, then deploy and start Dash from that same package.
+
+```bash
+sudo env DASH_HOME=/opt/Ithiltir-dash \
+  ./bin/dash migrate \
+  -config /opt/Ithiltir-dash/configs/config.local.yaml
+```
+
+After an interruption, check the schema version again. Below `0013`, resolve the error and rerun the tool. At `0013` or later, continue with the appropriate new Dash command. If the managed update requires recovery, run `sudo env DASH_HOME=/opt/Ithiltir-dash ./bin/dash update recover` from the new package directory.
 
 ## Upgrading from 0.4.1 to 0.4.2
 
@@ -55,30 +106,11 @@ Before upgrading, verify:
 - The configured Redis server is `6.2.0+` and allows `PING` and `INFO server`.
 - PostgreSQL and TimescaleDB use the same PostgreSQL major version.
 
-Back up PostgreSQL, `configs/config.local.yaml`, `themes`, and `install_id`. After migration, also back up the generated `configs/notify-config.key` separately from PostgreSQL.
+Stop Dash and back up PostgreSQL, `configs/config.local.yaml`, `themes`, `install_id` and any existing notification key. Follow the [legacy migration steps](#legacy-migration). Run only one migration command at a time.
 
-Migration temporarily decompresses retained disk-metric chunks and rebuilds disposable continuous aggregates. Leave additional temporary database space available; eligible chunks are recompressed after migration.
+Allow extra disk space for migration. The tool pauses the relevant TimescaleDB background jobs, waits for active jobs to finish, temporarily decompresses retained disk metric chunks and rebuilds continuous aggregates. Compression policies resume after migration and eligible chunks are recompressed later.
 
-The updater performs the upgrade in this order:
-
-1. Stop Dash.
-2. Run database migrations serially.
-3. Start the new version.
-
-The time-series migration backfills the latest 16 days of 15-minute aggregates, followed by the latest 31 days of one-hour aggregates. The required time depends on the existing data volume.
-
-Existing raw chunks are not repartitioned. The one-hour chunk interval applies only to data written after migration. The new raw retention policy is enabled only after backfill succeeds.
-
-The migration pauses the relevant TimescaleDB background jobs and waits for active jobs to finish. Operators do not need to pause TimescaleDB. Do not run another database migration command concurrently.
-
-For the first upgrade from the legacy flat layout, use the installed compatibility script:
-
-```bash
-sudo bash /opt/Ithiltir-dash/update_dash_linux.sh --check
-sudo bash /opt/Ithiltir-dash/update_dash_linux.sh -y --lang en
-```
-
-This transition creates the `releases/<version>` and `current` layout. Use the native command for later upgrades.
+The tool backfills the latest 16 days of 15-minute aggregates, then the latest 31 days of hourly aggregates. Duration depends on data volume. Existing raw chunks retain their boundaries. The one-hour chunk interval applies only to new data.
 
 ## Dash Update Commands
 
@@ -139,7 +171,7 @@ Recovery either rolls back a pre-migration transaction or completes a post-migra
 `goose_db_version` is the only schema-version source:
 
 - Normal startup requires an exact match with embedded migrations.
-- `dash migrate` advances an older schema.
+- `dash migrate` initializes an empty database or advances schema `0013` or later.
 - `dash migrate` rejects a newer schema.
 - After schema advance, starting an old Dash binary or downgrading the install is unsupported.
 

@@ -18,7 +18,7 @@ journalctl -u dash.service -n 200 --no-pager
 | 通知凭据 | `notify-config.key` 是否存在、权限是否正确、是否与数据库密文匹配 |
 | Redis | 连接地址、版本（至少 6.2.0）及 `PING`、`INFO server` 权限 |
 
-数据库结构落后于当前二进制时，执行迁移。若数据库结构更新，不能启动旧二进制或降级数据库。
+先[查询数据库版本](../installation/upgrade.md#schema-version)。若日志包含 `requires tools/migrate-legacy first`，按[旧库升级步骤](../installation/upgrade.md#legacy-migration)操作。`0013` 及以上的数据库落后于二进制时，执行以下迁移。若数据库版本高于二进制，改用匹配的 Dash 版本。
 
 ```bash
 env DASH_HOME=/opt/Ithiltir-dash \

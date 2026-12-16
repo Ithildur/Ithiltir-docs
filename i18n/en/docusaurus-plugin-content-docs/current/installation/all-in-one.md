@@ -14,7 +14,7 @@ uname -m
 systemctl --version
 ```
 
-On [supported distributions](./requirements.md), the installer provisions PostgreSQL 16+, TimescaleDB and Redis as needed. Prepare them in advance on offline or restricted hosts.
+The installer reuses compatible local dependencies. [Install dependencies manually](./requirements.md#preinstall) on offline hosts or when the required package versions are unavailable.
 
 Dash connects to PostgreSQL and Redis over loopback.
 

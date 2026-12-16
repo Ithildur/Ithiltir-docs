@@ -9,7 +9,9 @@ Use a Linux release package for production. `install_dash_linux.sh` is first-ins
 
 ## Package
 
-A format-v1 package contains `release.env`, `bin/dash`, `configs/config.example.yaml`, frontend output, deploy assets, and the Linux install/update scripts. `release.env` binds Dash/Node versions, target platform, and all bundled Node/runner assets by SHA-256. Local config is never packaged.
+Linux packages with the `0013` baseline contain `release.env`, `bin/dash`, `tools/migrate-legacy`, `configs/config.example.yaml`, frontend output, deploy assets and Linux install/update scripts. `release.env` records the Dash and Node versions, target platform and SHA-256 digests of bundled Node and runner assets. Local configuration is excluded.
+
+Use `tools/migrate-legacy` only for [legacy upgrades](./upgrade.md#legacy-migration). Packages for `0.4.2` and earlier do not include it.
 
 ## Install
 
@@ -43,7 +45,7 @@ sudo bash install_dash_linux.sh --lang en --service-manager=none
 
 `auto` selects systemd only when it is running. `none` installs files and `run_dash.sh` but does not register, start, or enable a service.
 
-The installer requires `pgrep`. Supported Debian/Ubuntu hosts can have PostgreSQL 16+, matching TimescaleDB, and Redis prepared by the installer. Alpine must have those services preinstalled.
+The installer requires `pgrep`. [Install dependencies manually](./requirements.md#preinstall) on Alpine, in manual mode or when the required package versions are unavailable.
 
 The installer converts the database role and database name to lowercase. Entering a PostgreSQL reserved keyword such as `User` prompts for another name for that field. Both names are checked before the installer creates the role or database.
 
@@ -94,7 +96,7 @@ systemctl restart dash.service
 
 Manual mode runs `/opt/Ithiltir-dash/run_dash.sh`.
 
-After a successful first install, do not rerun the installer. Use:
+After a successful first install, do not rerun the installer. For managed installations at schema `0013` or later, run the update command.
 
 ```bash
 sudo /opt/Ithiltir-dash/bin/dash update

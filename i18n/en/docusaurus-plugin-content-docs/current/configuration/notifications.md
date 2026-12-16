@@ -9,13 +9,13 @@ Dash supports Telegram, Email, and Webhook channels. Channel state is stored in 
 
 ## Encryption and Backup
 
-`dash migrate` creates:
+New installations initialize the key during `dash migrate`. [Upgrades through `0011`](../installation/upgrade.md#legacy-migration) use `tools/migrate-legacy` to load or create the same key.
 
 ```text
 $DASH_HOME/configs/notify-config.key
 ```
 
-Dash uses this raw 32-byte key with AES-256-GCM to encrypt each complete channel JSON document. Channel ID and type are authenticated data. Current logical database rows keep ciphertext and `{}` in the legacy config column.
+Dash uses this raw 32-byte key with AES-256-GCM to encrypt each complete channel JSON document. Channel ID and type are authenticated data. Dash stores encrypted channel settings in `config_sealed` only.
 
 The key must be a regular owner-readable-only file. Back it up separately from PostgreSQL and restore the matching key with the database. If ciphertext already exists, Dash never regenerates a missing key. Missing, invalid, overly permissive, or mismatched keys make startup fail, including when only a soft-deleted channel cannot be decrypted.
 

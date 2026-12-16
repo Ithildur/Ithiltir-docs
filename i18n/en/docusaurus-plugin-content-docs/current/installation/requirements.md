@@ -10,22 +10,27 @@ title: Requirements
 | Item | Requirement |
 | --- | --- |
 | Operating system | Release packages target Linux amd64 and arm64 |
-| Database | PostgreSQL 16+ |
+| Database | PostgreSQL 18 by default for new installs. Versions 16 and 17 remain supported. |
 | Time-series extension | TimescaleDB built for the same PostgreSQL major version |
 | Cache | Redis 6.2.0+; 8.2.3+ recommended |
 | Memory | 2 GB RAM recommended minimum; enable swap below 4 GB |
 | Disk | SSD/NVMe recommended; 40 GB starting point |
 | Time sync | NTP, chrony, or systemd-timesyncd must be enabled |
 
-The installer reuses compatible dependencies and installs missing ones on supported distributions.
+When provisioning missing database dependencies, the installer uses PostgreSQL `18.7` and TimescaleDB `2.29.3`. If PostgreSQL 16 or 17 is already installed, the installer keeps that major version and uses a matching TimescaleDB build. [Updating Dash](./upgrade.md#schema-version) migrates the application schema only.
 
 ## Linux Installer Scope
 
-`install_dash_linux.sh` supports Debian 11+, Ubuntu 22+, RHEL-family 8+, Fedora 33+, Arch/Manjaro, and Alpine with preinstalled services.
+`install_dash_linux.sh` supports Debian 12+, Ubuntu 22+, RHEL-family 8+, Fedora 33+, Arch/Manjaro, and Alpine with preinstalled services.
 
 Service-manager modes are `systemd` and explicit `none`. Auto-detection selects systemd only when it is actually running. `none` installs files and a manual start script without registering or starting a service.
 
-Alpine must already have PostgreSQL 16+, matching TimescaleDB, and Redis 6.2.0+ running.
+### Install dependencies manually {/* #preinstall */}
+
+If the repositories for your distribution and architecture lack the required versions, install the missing dependencies manually. Offline hosts, Alpine and `--service-manager=none` installations require all dependencies in advance.
+
+1. Install PostgreSQL 16, 17 or 18 locally with a [matching TimescaleDB build](https://www.tigerdata.com/docs/get-started/choose-your-path/install-timescaledb). Add `timescaledb` to `shared_preload_libraries` in `postgresql.conf` and restart PostgreSQL.
+2. Install and start Redis, then [install Dash](./dash-linux.md). You can still manage Dash with systemd.
 
 ## Redis
 

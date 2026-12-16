@@ -8,13 +8,13 @@ Dash 支持 Telegram、Email 和 Webhook。渠道配置和投递健康状态保�
 
 ## 加密和备份
 
-`dash migrate` 会创建：
+新装时由 `dash migrate` 初始化密钥。[旧库升级](../installation/upgrade.md#legacy-migration)跨越 `0011` 时，由 `tools/migrate-legacy` 读取或创建同一密钥。
 
 ```text
 $DASH_HOME/configs/notify-config.key
 ```
 
-Dash 使用该 32 字节密钥和 AES-256-GCM 加密每个渠道的完整 JSON 配置。渠道 ID 和类型参与认证，数据库当前逻辑行只保留密文和空对象 `{}`，不会继续写入明文配置。
+Dash 使用该 32 字节密钥和 AES-256-GCM 加密每个渠道的完整 JSON 配置。渠道 ID 和类型参与认证，当前数据库仅在 `config_sealed` 列保留配置密文。
 
 必须同时满足：
 
