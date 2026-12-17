@@ -9,6 +9,8 @@ title: Release Notes
 
 ### 0.5.0
 
+Release date: 2026-12-17
+
 [GitHub Release](https://github.com/Ithildur/Ithiltir/releases/tag/0.5.0)
 
 #### Upgrade requirements

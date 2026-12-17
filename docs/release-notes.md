@@ -8,6 +8,8 @@ slug: /ReleaseNotes
 
 ### 0.5.0
 
+发布日期：2026-12-17
+
 [GitHub 发布页](https://github.com/Ithildur/Ithiltir/releases/tag/0.5.0)
 
 #### 升级要求
