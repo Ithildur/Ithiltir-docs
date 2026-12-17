@@ -23,7 +23,11 @@ WHERE is_applied;
 | `0001–0012` | Stop Dash and use the [legacy migration tool](#legacy-migration) from the new package to reach `0013`. |
 | `0013+` | Use the [Dash update commands](#dash-update-commands) for managed installs. For manual deployments, stop the old process, run the new `dash migrate`, then start the new Dash. |
 
-Updating Dash leaves the PostgreSQL major version unchanged. Migration `0018` drops the collection-time index on the current metrics table. PostgreSQL 16 and 17 remain supported.
+## Upgrading from 0.4.2 to 0.5.0 {/* #upgrade-050 */}
+
+Dash `0.4.2` uses schema `0017` and supports the regular update procedure. Updating Dash leaves the PostgreSQL major version unchanged. PostgreSQL 16 and 17 remain supported.
+
+Migration `0018` drops the collection-time index on the current metrics table and sets a one-day compression window for raw NIC metrics and minute-level uptime. Background jobs compress eligible historical chunks without changing retention.
 
 After `0018`, Dash binaries that support only schema `0017` or earlier refuse to start. To roll back, restore the pre-upgrade database, matching key and corresponding binary together.
 

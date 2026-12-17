@@ -6,6 +6,25 @@ slug: /ReleaseNotes
 
 ## Dash
 
+### 0.5.0
+
+[GitHub 发布页](https://github.com/Ithildur/Ithiltir/releases/tag/0.5.0)
+
+#### 升级要求
+
+- 从 `0.4.2` [升级](./installation/upgrade.md#upgrade-050)前备份数据库和配置，单独保存通知密钥。应用迁移 `0018` 后，回退到旧版 Dash 必须同时恢复升级前的数据库和对应密钥。
+- 现有 PostgreSQL 16 和 17 可继续使用。新装时，安装器默认安装 PostgreSQL `18.7` 和 TimescaleDB `2.29.3`。
+- 空库从 `0013` 开始建表。仅数据库版本为 `0001`～`0012` 的实例需要先运行安装包中的 [`tools/migrate-legacy`](./installation/upgrade.md#legacy-migration)。
+
+#### 数据存储与查询
+
+- 网卡原始指标和分钟在线率数据按分块压缩，压缩窗口为 1 天。[数据保留期](./operations/data-retention.md)不变。
+- 减少当前磁盘、网卡指标和五分钟流量统计的重复写入，加快网卡列表查询、月度流量快照刷新和告警事件翻页。
+
+#### 在线率接口
+
+- 修复并废弃按样本数统计的 `GET /api/metrics/online`，保留 `24h` 和 `7d` 查询。看板仍使用按观测时长统计的 `/api/metrics/uptime` 和 `/api/metrics/uptime/day`。
+
 ### 0.4.2
 
 发布日期：2026-12-12

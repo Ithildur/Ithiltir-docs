@@ -7,6 +7,25 @@ title: Release Notes
 
 ## Dash
 
+### 0.5.0
+
+[GitHub Release](https://github.com/Ithildur/Ithiltir/releases/tag/0.5.0)
+
+#### Upgrade requirements
+
+- Before [upgrading from `0.4.2`](./installation/upgrade.md#upgrade-050), back up the database and configuration. Save the notification key separately. After migration `0018`, rolling back Dash requires restoring the pre-upgrade database and matching key.
+- Existing PostgreSQL 16 and 17 installations remain supported. The installer defaults to PostgreSQL `18.7` and TimescaleDB `2.29.3` for new installations.
+- New databases start at schema `0013`. Only schemas `0001`–`0012` require running [`tools/migrate-legacy`](./installation/upgrade.md#legacy-migration) from the package first.
+
+#### Storage and queries
+
+- TimescaleDB compresses raw network interface metrics and minute-level uptime in chunks after one day. [Retention periods](./operations/data-retention.md) stay the same.
+- Dash reduces repeated writes to current disk and interface metrics and five-minute traffic statistics. Interface lists, monthly traffic snapshot refreshes and alert event pagination are faster.
+
+#### Uptime API
+
+- Dash fixes and deprecates the sample-based `GET /api/metrics/online` endpoint. Both `24h` and `7d` queries remain available. The dashboard still uses `/api/metrics/uptime` and `/api/metrics/uptime/day`, which measure uptime by observed duration.
+
 ### 0.4.2
 
 Released 2026-12-12

@@ -50,7 +50,7 @@ History aggregates refresh continuously and include the latest raw samples. Exac
 
 `server_online_30m` is retained separately for eight days and includes completed 30-minute periods only.
 
-Raw NIC metrics and service checks remain controlled by `database.retention_days`, which defaults to `45` when omitted or `0`. NIC data keeps one-day chunks and compresses after seven days.
+Raw NIC metrics and service checks remain controlled by `database.retention_days`, which defaults to `45` when omitted or `0`. Raw NIC metrics use daily chunks eligible for compression one day after they close.
 
 Dash synchronizes TimescaleDB policies at startup or during `dash migrate` after retention configuration changes. Data already outside the new window is removed by a later policy job rather than by a synchronous scan while loading configuration.
 
@@ -60,7 +60,7 @@ Node cards use separate uptime datasets:
 
 | Dataset | Retention | Contents |
 | --- | --- | --- |
-| `node_online` | 46 days | Online and observed milliseconds for each node and completed minute |
+| `node_online` | 46 days | Online and observed milliseconds per node and completed minute. Daily chunks become eligible for compression one day after they close. |
 | `node_online_1h` | 46 days | Hourly sums of online and observed durations |
 | Dashboard window | Latest 45 calendar days, including today | Calendar boundaries use `app.timezone` |
 

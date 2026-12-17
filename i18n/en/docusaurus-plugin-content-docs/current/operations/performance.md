@@ -63,7 +63,7 @@ database:
   traffic_retention_days: 90
 ```
 
-`nic_metrics` keeps one-day chunks and is compressed after seven days. `traffic_5m` continues to use row-oriented storage. Increasing raw NIC or five-minute traffic retention increases both storage use and the available rebuild period.
+`nic_metrics` and `node_online` use daily chunks eligible for compression one day after they close. Their retention policies are independent. `traffic_5m` continues to use row-oriented storage. Increasing raw NIC or five-minute traffic retention increases both storage use and the available rebuild period.
 
 ## Redis
 
