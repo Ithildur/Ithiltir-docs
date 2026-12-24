@@ -16,6 +16,7 @@ Release date: 2026-12-24
 #### Upgrade and compatibility
 
 - Use the [regular upgrade procedure](./installation/upgrade.md#upgrade-051) from `0.5.0`. The database stays at schema `0018`. Existing Ithiltir-node installations can keep their current version.
+- The **Node layout** setting has been removed. The active theme determines the node view and detail mode. Dash ignores saved layout preferences. No browser cleanup is required.
 - A successful `POST /api/node/static` still returns HTTP 200. The response body changes from plain text `ok` to the JSON object `{}`. Custom clients should check the status code.
 - Endpoints that require a JSON object reject top-level `null`. Send each declared query parameter only once and omit unused optional integers. See the [HTTP client migration notes](https://github.com/Ithildur/Ithiltir/blob/0.5.1/docs/breaking-changes.md).
 

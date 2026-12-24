@@ -78,6 +78,6 @@ Run the command from the parent directory of `tide/`. To include an admin thumbn
 dash pack-theme -src ./tide -out ./tide.zip
 ```
 
-Upload `tide.zip` in **System Settings → Skins** on a test site and select **Apply skin**. Check layout, search, details and keyboard access on desktop and mobile. If the layout differs from the preview, reset personal node layout preferences to **Default**.
+Upload `tide.zip` in **System Settings → Skins** on a test site and select **Apply skin**. Check layout, search, details and keyboard access on desktop and mobile.
 
 Uploading the same ID replaces the previous package. Change `id` first to create a separate theme. See [Theme Package](../reference/theme-package.md) for options, limits and migration, or [Themes](../configuration/themes.md) for site-wide CSS and recovery.

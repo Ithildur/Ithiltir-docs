@@ -5,7 +5,7 @@ title: Themes
 
 # Themes
 
-Administrators choose the site theme in **System Settings → Skins**. Visitors can set the color mode and node layout in their own browser. See [Theme Development](../guides/theme-authoring.md) to create a package.
+Administrators choose the site theme in **System Settings → Skins**. The theme determines the node view and detail mode. See [Theme Development](../guides/theme-authoring.md) to create a package.
 
 ## Site branding
 
@@ -24,7 +24,7 @@ Custom packages live in `$DASH_HOME/themes/<id>/`. The default Linux directory i
 
 ## Visitor preferences
 
-The `theme` cookie stores the color mode. Open **Node layout** in the desktop header or mobile settings to override the view and details independently. Choose **Default** to clear an override. Flipping is available only in grid view.
+Visitors can switch between light and dark mode in the desktop header or mobile settings. The browser saves the selection in the `theme` cookie.
 
 ## Custom CSS
 

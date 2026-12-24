@@ -53,7 +53,7 @@ The ZIP allows up to 32 entries, 20 MiB compressed, 50 MiB extracted and 20 MiB 
 - `dashboard.nodes.regions` orders card sections, list fields and table columns. Keep `identity`. Other regions can be omitted. Default page order is `summary`, `nodes`. Default node order is `identity`, `metrics`, `network`, `load`, `uptime`, `actions`. Unknown or duplicate regions and `flip` outside a grid fail package validation.
 - `page` opens a visible node at `/?node=<id>`. The `trend` chart retains the last 24 distinct sample times while mounted. It resets on remount or reload.
 - Set `--dashboard-max-width` in `recipes.css` to customize the contained width. On narrow screens a sidebar becomes a top bar and table fields stack per node.
-- Visitors can override the view and details independently in **Node layout** on desktop or **Settings** on mobile. Choose **Default** to reset either choice. Studio previews ignore personal preferences.
+- The dashboard and studio preview both use `layout.dashboard.nodes.view` and `layout.dashboard.nodes.details` from the theme manifest.
 
 ## CSS and assets
 

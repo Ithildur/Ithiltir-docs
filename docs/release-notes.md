@@ -15,6 +15,7 @@ slug: /ReleaseNotes
 #### 升级与兼容性
 
 - 从 `0.5.0` [常规升级](./installation/upgrade.md#upgrade-051)即可。数据库版本仍为 `0018`，现有 Ithiltir-node 无需同步升级。
+- 已移除访客的“节点布局”设置。节点视图和详情打开方式由当前主题决定。浏览器中保存的旧布局偏好不再生效，无需手动清除。
 - `POST /api/node/static` 成功时仍返回 HTTP 200，响应体由纯文本 `ok` 改为 JSON 对象 `{}`。自定义客户端请按状态码判断成功。
 - 要求 JSON 对象的接口拒绝顶层 `null`。每个声明的查询参数只能传一次，可选整数参数不用时请省略。详见 [HTTP 客户端兼容性说明](https://github.com/Ithildur/Ithiltir/blob/0.5.1/docs/breaking-changes_CN.md)。
 
