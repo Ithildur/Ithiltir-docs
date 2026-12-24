@@ -6,6 +6,28 @@ slug: /ReleaseNotes
 
 ## Dash
 
+### 0.5.1
+
+发布日期：2026-12-24
+
+[GitHub 发布页](https://github.com/Ithildur/Ithiltir/releases/tag/0.5.1)
+
+#### 升级与兼容性
+
+- 从 `0.5.0` [常规升级](./installation/upgrade.md#upgrade-051)即可。数据库版本仍为 `0018`，现有 Ithiltir-node 无需同步升级。
+- `POST /api/node/static` 成功时仍返回 HTTP 200，响应体由纯文本 `ok` 改为 JSON 对象 `{}`。自定义客户端请按状态码判断成功。
+- 要求 JSON 对象的接口拒绝顶层 `null`。每个声明的查询参数只能传一次，可选整数参数不用时请省略。详见 [HTTP 客户端兼容性说明](https://github.com/Ithildur/Ithiltir/blob/0.5.1/docs/breaking-changes_CN.md)。
+
+#### Telegram MTProto 登录
+
+- 修改手机号、API ID 或 API Hash 后，先保存渠道再获取验证码。验证码框和密码框内按回车只提交当前验证步骤。
+- 验证码输错可重新输入，过期后需重新获取。验证服务暂时不可用时，管理台保留输入以便重试。
+
+#### Linux 安装
+
+- Dash 和 Node 安装脚本停止手动进程时只匹配目标程序，避免误停参数中含有该路径的进程。
+- Node 安装脚本只应用自身的 systemd-tmpfiles 配置。
+
 ### 0.5.0
 
 发布日期：2026-12-17

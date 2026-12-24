@@ -18,7 +18,7 @@ Use `tools/migrate-legacy` only for [legacy upgrades](./upgrade.md#legacy-migrat
 For the latest stable release, use the [quick start](../get-started/quick-start.md). To install a specific release, set `VERSION` to its [release tag](https://github.com/Ithildur/Ithiltir/releases) and choose `amd64` or `arm64` for the host.
 
 ```bash
-VERSION=0.5.0
+VERSION=0.5.1
 ARCH=amd64
 curl -fL -o "Ithiltir_dash_linux_${ARCH}.tar.gz" \
   "https://github.com/Ithildur/Ithiltir/releases/download/${VERSION}/Ithiltir_dash_linux_${ARCH}.tar.gz"

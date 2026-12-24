@@ -22,7 +22,7 @@ Dash API 错误格式：
 | `404` | `not_found` | 资源不存在 |
 | `409` | conflict code | 状态冲突 |
 | `413` | `body_too_large` | 请求体过大 |
-| `429` | `rate_limited` | 登录请求超过限流窗口 |
+| `429` | `rate_limited` | 登录请求或节点入口鉴权失败次数超过限额 |
 | `503` | `db_error` | 数据库读写失败 |
 | `503` | `redis_cache_error` | Redis 前台缓存同步失败 |
 
@@ -30,7 +30,7 @@ Dash API 错误格式：
 
 | HTTP | code | 说明 |
 | --- | --- | --- |
-| `400` | `invalid_json` | 登录请求体不是合法 JSON |
+| `400` | `invalid_json` | 登录请求体为空、顶层为 `null`、JSON 格式错误或字段类型不匹配 |
 | `400` | `invalid_persistence` | 登录 `persistence` 不是 `session` 或 `persistent` |
 | `400` | `invalid_session` | 会话 ID 为空 |
 | `500` | `auth_error` | 认证操作失败 |
@@ -87,7 +87,9 @@ Dash API 错误格式：
 | `not_logged_in` | Telegram MTProto 未登录 |
 | `login_state_error` | Telegram MTProto 登录状态不可用 |
 | `channel_changed` | 渠道配置 revision 已并发变化 |
-| `notify_error` | 测试通知发送失败 |
+| `invalid_code` | MTProto 验证码错误。用原 `login_id` 重新提交正确的验证码 |
+| `code_expired` | MTProto 验证码过期。重新获取验证码和 `login_id` |
+| `notify_error` | 测试通知发送失败或 MTProto 登录服务暂时不可用 |
 
 ## 主题
 

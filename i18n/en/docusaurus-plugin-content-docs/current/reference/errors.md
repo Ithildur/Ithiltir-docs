@@ -23,7 +23,7 @@ Dash API error format:
 | `404` | `not_found` | Resource does not exist |
 | `409` | conflict code | State conflict |
 | `413` | `body_too_large` | Request body is too large |
-| `429` | `rate_limited` | Login requests exceeded the rate-limit window |
+| `429` | `rate_limited` | Login requests or failed initial node authentication checks exceeded the limit |
 | `503` | `db_error` | Database read or write failed |
 | `503` | `redis_cache_error` | Redis cache sync failed |
 
@@ -31,7 +31,7 @@ Dash API error format:
 
 | HTTP | code | Description |
 | --- | --- | --- |
-| `400` | `invalid_json` | Login request body is not valid JSON |
+| `400` | `invalid_json` | Login body is empty, top-level `null`, malformed JSON or contains a field of the wrong type |
 | `400` | `invalid_persistence` | Login `persistence` is not `session` or `persistent` |
 | `400` | `invalid_session` | Session ID is empty |
 | `500` | `auth_error` | Authentication operation failed |
@@ -88,7 +88,9 @@ Dash API error format:
 | `not_logged_in` | Telegram MTProto is not logged in |
 | `login_state_error` | Telegram MTProto login state is unavailable |
 | `channel_changed` | Channel config revision changed concurrently |
-| `notify_error` | Test notification send failed |
+| `invalid_code` | Incorrect MTProto code. Submit the corrected code with the same `login_id` |
+| `code_expired` | Expired MTProto code. Request a new code and `login_id` |
+| `notify_error` | Test delivery failed or the MTProto login service is temporarily unavailable |
 
 ## Themes
 

@@ -54,7 +54,13 @@ For HTTP `429`, Dash uses the longer wait from HTTP `Retry-After` and Bot API `p
 
 ## Telegram MTProto
 
-Login endpoints are `/code`, `/verify`, `/password`, and `/ping` under `/api/admin/alerts/channels/telegram/mtproto`.
+After changing the phone number, API ID or API hash, save and reopen the channel before requesting a code. All endpoints below use `POST` under `/api/admin/alerts/channels/telegram/mtproto`.
+
+1. Send `channel_id` to `/code` and keep the returned `login_id`. The optional `timeout` field does not indicate when the code expires.
+2. Send `login_id` and `code` to `/verify`. A `204` response completes login. If the response is `200` with `{"password_required":true}`, send the same `login_id` and `password` to `/password`.
+3. Send `channel_id` to `/ping` to check the saved session.
+
+If `/verify` returns `400 invalid_code`, submit the corrected code with the same `login_id`. On `400 code_expired` or `404 not_found`, check the channel and request a new code. On `503 notify_error`, keep the code and `login_id` and retry later.
 
 The handshake is process-local and disappears on restart. Login-state failures return `503 login_state_error`. If the channel revision changes during login, completion returns `409 channel_changed` and does not overwrite newer config. Test send without a stored session returns `400 not_logged_in`.
 

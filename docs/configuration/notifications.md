@@ -90,12 +90,13 @@ Telegram Bot 返回 `429` 时，Dash 会同时读取 HTTP `Retry-After` 和 Bot 
 }
 ```
 
-登录接口：
+修改手机号、API ID 或 API Hash 后先保存渠道，再打开渠道获取验证码。以下接口均使用 `POST`，路径前缀为 `/api/admin/alerts/channels/telegram/mtproto`。
 
-- `POST /api/admin/alerts/channels/telegram/mtproto/code`
-- `POST /api/admin/alerts/channels/telegram/mtproto/verify`
-- `POST /api/admin/alerts/channels/telegram/mtproto/password`
-- `POST /api/admin/alerts/channels/telegram/mtproto/ping`
+1. 向 `/code` 提交 `channel_id`，保存返回的 `login_id`。响应中的 `timeout` 可省略，不能据此判断验证码有效期。
+2. 向 `/verify` 提交 `login_id` 和 `code`。返回 `204` 表示登录完成。若返回 `200` 和 `{"password_required":true}`，向 `/password` 提交同一 `login_id` 和 `password`。
+3. 向 `/ping` 提交 `channel_id`，检查已保存的会话。
+
+`/verify` 返回 `400 invalid_code` 时，沿用原 `login_id` 重新输入验证码。返回 `400 code_expired` 或 `404 not_found` 时，核对渠道后重新获取验证码。返回 `503 notify_error` 时，保留当前输入和 `login_id`，稍后重试。
 
 MTProto 登录握手只保存在当前 Dash 进程中，重启后失效。登录状态故障返回 `503 login_state_error`。登录期间渠道配置被替换时，完成登录返回 `409 channel_changed`，不会覆盖较新的配置。
 

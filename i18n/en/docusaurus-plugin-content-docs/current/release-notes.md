@@ -7,6 +7,28 @@ title: Release Notes
 
 ## Dash
 
+### 0.5.1
+
+Release date: 2026-12-24
+
+[GitHub Release](https://github.com/Ithildur/Ithiltir/releases/tag/0.5.1)
+
+#### Upgrade and compatibility
+
+- Use the [regular upgrade procedure](./installation/upgrade.md#upgrade-051) from `0.5.0`. The database stays at schema `0018`. Existing Ithiltir-node installations can keep their current version.
+- A successful `POST /api/node/static` still returns HTTP 200. The response body changes from plain text `ok` to the JSON object `{}`. Custom clients should check the status code.
+- Endpoints that require a JSON object reject top-level `null`. Send each declared query parameter only once and omit unused optional integers. See the [HTTP client migration notes](https://github.com/Ithildur/Ithiltir/blob/0.5.1/docs/breaking-changes.md).
+
+#### Telegram MTProto login
+
+- Save the channel before requesting a code after changing the phone number, API ID or API hash. Pressing Enter in the code or password field submits only the current verification step.
+- You can correct a mistyped code. Request a new code if it expires. The console keeps your input for a retry if the verification service is temporarily unavailable.
+
+#### Linux installation
+
+- When stopping manually started processes, the Dash and Node installers match the executable path and leave processes that only mention the path in their arguments running.
+- The Node installer applies only its own systemd-tmpfiles configuration.
+
 ### 0.5.0
 
 Release date: 2026-12-17

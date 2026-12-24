@@ -24,6 +24,8 @@ Error format:
 - `/api/version/` and admin module roots listed below also accept their forms without a trailing slash, without redirects. Node-ID PATCH and DELETE paths also accept trailing slashes; other endpoints do not automatically gain aliases.
 - JSON requests require a valid `application/json` media type; valid parameters are allowed. Invalid media types or parameters return `415 unsupported_media_type`.
 - JSON field names are case-sensitive. Unknown fields are ignored unless an endpoint specifies stricter validation. Duplicate object keys and invalid UTF-8 are rejected. Clients must not depend on response whitespace, object-key order, or HTML-character escaping.
+- Endpoints that require a JSON object reject an empty body or top-level `null` with `400 invalid_request` by default. Login returns `400 invalid_json` and VM snapshot uploads return `400 invalid_virt`. Dash checks path and query parameter types and numeric ranges before decoding JSON.
+- Send each declared query parameter only once. Use decimal integers without surrounding spaces and omit unused optional integers. Duplicate parameters or malformed query strings return `400 invalid_request`, or `400 invalid_query` for VM history.
 - Node metrics must finish persistence within 5 seconds of server receipt. Authentication, body reading, and node-lock waits consume that budget. Expired reports return `503 service_unavailable` without persisting metrics.
 
 ## Authentication
@@ -81,12 +83,12 @@ Dashboard cards use `/api/metrics/uptime` for daily uptime and request `/api/met
 | `POST` | `/api/auth/login` | Admin password | `200` |
 | `POST` | `/api/auth/refresh` | refresh cookie + `X-CSRF-Token` | `200` |
 | `POST` | `/api/auth/logout` | refresh cookie + `X-CSRF-Token` | `204` |
-| `GET` | `/api/auth/sessions/` | Bearer | `200` |
+| `GET` | `/api/auth/sessions` | Bearer | `200` |
 | `DELETE` | `/api/auth/sessions/current` | Bearer | `204` |
-| `DELETE` | `/api/auth/sessions/` | Bearer | `204` |
+| `DELETE` | `/api/auth/sessions` | Bearer | `204` |
 | `DELETE` | `/api/auth/sessions/{sid}` | Bearer | `204` |
 
-`GET /api/auth/sessions/` returns `{ "sessions": [...] }` for the bearer token user. Each item includes `id`, `expires_at`, `session_only`, and `current`.
+`GET /api/auth/sessions` returns `{ "sessions": [...] }` for the bearer token user. Each item includes `id`, `expires_at`, `session_only`, and `current`.
 
 ## Node Endpoints
 
@@ -94,7 +96,10 @@ Dashboard cards use `/api/metrics/uptime` for daily uptime and request `/api/met
 | --- | --- | --- | --- | --- |
 | `POST` | `/api/node/identity` | `X-Node-Secret` | `{}` | `200` |
 | `POST` | `/api/node/metrics` | `X-Node-Secret` | `NodeReport` | `200` |
-| `POST` | `/api/node/static` | `X-Node-Secret` | `Static` | `200` |
+| `POST` | `/api/node/static` | `X-Node-Secret` | `Static` | `200` with the JSON object `{}` |
+| `POST` | `/api/node/virt` | `X-Node-Secret` | VM snapshot | `204` |
+
+Dash checks the node secret before decoding the body. All node HTTP endpoints share a limit of 600 failed initial checks per minute per IPv4 /24 or IPv6 /40 subnet. Further failures return `429 rate_limited`. Valid secrets still work. Dash rechecks the secret before writing metrics or VM snapshots. A failed recheck returns `401 unauthorized`, skips the write and does not count toward the limit.
 
 Successful `/api/node/metrics` response:
 
@@ -323,12 +328,12 @@ These paths start at the site root and support `GET` and `HEAD`. The browser loa
 | Path | Response |
 | --- | --- |
 | `/theme/runtime.json` | Active `manifest` and `css`, with `custom_css` when administrator CSS is enabled |
-| `/theme/active.json` | Resolved manifest, or `404` for the default |
+| `/theme/active.json` | Resolved manifest, or `404 not_found` for the default |
 | `/theme/active.css` | Package CSS, empty for the default |
 | `/theme/preview/{id}.png` | Preview image |
 | `/theme/assets/{id}.{sha256}.{filename}` | Package image cached by digest for one year |
 
-With the default theme, including fallback, the runtime endpoint returns `204`. If administrator CSS is enabled, it returns `200` with a null `manifest`, an empty `css` string and `custom_css`. Storage read failures return `503`.
+With the default theme, including fallback, the runtime endpoint returns `204`. If administrator CSS is enabled, it returns `200` with a null `manifest`, an empty `css` string and `custom_css`. Storage read failures return `503 theme_unavailable`. Both JSON endpoints include `code` and `message` in GET error responses.
 
 ## PVE Access
 
@@ -399,7 +404,7 @@ These two fields may be omitted, leaving IP freshness unknown. When provided, th
 
 Limits: 4096 unique VM IDs; 255-byte names and host names; 64-byte state strings; 1024-byte errors. Counters must be nonnegative signed 64-bit integers; `ttl_seconds` must be 1–3600 seconds; collection time may be at most 5 minutes ahead of the server.
 
-Invalid JSON or data returns `400 invalid_virt`; oversized bodies return `413 body_too_large`; invalid secrets return `401 unauthorized`, with failed authentication rate limited by IP. Snapshot update failures return `503 virt_unavailable`.
+Invalid JSON or data returns `400 invalid_virt`. Oversized bodies return `413 body_too_large`. Invalid secrets return `401 unauthorized`. Only failed initial authentication checks are rate limited. Snapshot update failures return `503 virt_unavailable`.
 
 Dash caches the latest snapshot per host in Redis, or in process memory with `--no-redis`, for 10 minutes from receipt. Duplicate or older reports return `204` without replacing the snapshot or refreshing its receipt time. Reports collected more than 10 minutes ago also return `204` and are not cached.
 

@@ -23,6 +23,12 @@ WHERE is_applied;
 | `0001–0012` | Stop Dash and use the [legacy migration tool](#legacy-migration) from the new package to reach `0013`. |
 | `0013+` | Use the [Dash update commands](#dash-update-commands) for managed installs. For manual deployments, stop the old process, run the new `dash migrate`, then start the new Dash. |
 
+## Upgrading from 0.5.0 to 0.5.1 {/* #upgrade-051 */}
+
+The database stays at schema `0018`. You can keep your current PostgreSQL, TimescaleDB and Ithiltir-node versions. For managed installations, use the [Dash update commands](#dash-update-commands).
+
+If you maintain a custom client, review the [breaking changes](https://github.com/Ithildur/Ithiltir/blob/0.5.1/docs/breaking-changes.md) before upgrading. Check static report responses, JSON bodies, query parameters, theme errors, node authentication rate limits and MTProto verification errors.
+
 ## Upgrading from 0.4.2 to 0.5.0 {/* #upgrade-050 */}
 
 Dash `0.4.2` uses schema `0017` and supports the regular update procedure. Updating Dash leaves the PostgreSQL major version unchanged. PostgreSQL 16 and 17 remain supported.

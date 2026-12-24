@@ -31,7 +31,7 @@ Ithiltir-dash/
 安装最新版可用[快速开始](../get-started/quick-start.md)中的下载命令。要安装指定版本，将 `VERSION` 设为[发布标签](https://github.com/Ithildur/Ithiltir/releases)，按主机架构选择 `amd64` 或 `arm64`。
 
 ```bash
-VERSION=0.5.0
+VERSION=0.5.1
 ARCH=amd64
 curl -fL -o "Ithiltir_dash_linux_${ARCH}.tar.gz" \
   "https://github.com/Ithildur/Ithiltir/releases/download/${VERSION}/Ithiltir_dash_linux_${ARCH}.tar.gz"

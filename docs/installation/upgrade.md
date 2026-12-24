@@ -22,6 +22,12 @@ WHERE is_applied;
 | `0001–0012` | 停止 Dash，用新版包中的[旧库迁移工具](#legacy-migration)升到 `0013` |
 | `0013+` | 受管安装执行 [Dash 更新命令](#dash-更新命令)。手工部署先停止旧进程，用新版 `dash migrate` 迁移后启动新版 Dash |
 
+## 从 0.5.0 升级到 0.5.1 {/* #upgrade-051 */}
+
+数据库版本保持 `0018`，无需升级 PostgreSQL、TimescaleDB 或 Ithiltir-node。受管安装使用 [Dash 更新命令](#dash-更新命令)。
+
+自定义客户端升级前请核对[破坏性变更](https://github.com/Ithildur/Ithiltir/blob/0.5.1/docs/breaking-changes_CN.md)。重点检查静态上报成功响应、JSON 请求体、查询参数、主题错误响应、节点鉴权限流和 MTProto 验证码错误码。
+
 ## 从 0.4.2 升级到 0.5.0 {/* #upgrade-050 */}
 
 `0.4.2` 使用数据库版本 `0017`，可直接执行常规更新。更新不会升级 PostgreSQL 主版本。PostgreSQL 16 和 17 均可继续使用。

@@ -87,7 +87,7 @@ Response:
 
 ## `/api/node/static`
 
-The request body is `Static`. See [runtime metrics schema](./metrics-schema.md).
+The request body is `Static`. See the [runtime metrics schema](./metrics-schema.md). Success returns HTTP 200 with the JSON object `{}`. Clients should check the status code.
 
 Static info is reported once after node startup. If static collection is incomplete, the node keeps retrying. It also resends static info after suppressed push failures recover.
 

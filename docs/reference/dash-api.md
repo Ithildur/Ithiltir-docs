@@ -23,6 +23,8 @@ slug: /Reference/DashAPI
 - 下面表格中的 `/api/version/` 和管理模块根路径同时接受无尾斜线形式，不发生重定向。节点 ID 的 PATCH、DELETE 也接受尾斜线；其他端点不会自动增加别名。
 - JSON 请求要求合法的 `application/json` 媒体类型，允许合法参数；非法媒体类型或参数返回 `415 unsupported_media_type`。
 - JSON 字段名区分大小写；接口未另行约束时忽略未知字段。重复对象键和无效 UTF-8 会被拒绝。客户端不得依赖响应的空白、对象键顺序或 HTML 字符转义形式。
+- 要求 JSON 对象的接口拒绝空请求体和顶层 `null`，通常返回 `400 invalid_request`。登录返回 `400 invalid_json`，VM 快照上报返回 `400 invalid_virt`。路径和查询参数的类型及数值范围校验先于 JSON 解码。
+- 每个声明的查询参数只能传一次。整数使用十进制，不加前后空格，不使用的可选整数参数应省略。重复参数或错误的查询串格式返回 `400 invalid_request`，VM 历史查询返回 `400 invalid_query`。
 - 节点指标入库截止时间为服务端接收后 5 秒，鉴权、读取请求体和等待节点锁均消耗该预算；超时上报返回 `503 service_unavailable`，不写入指标。
 
 ## 鉴权
@@ -80,12 +82,12 @@ Bearer 可选端点会把无效 Bearer 当作匿名请求。
 | `POST` | `/api/auth/login` | 管理员密码 | `200` |
 | `POST` | `/api/auth/refresh` | refresh cookie + `X-CSRF-Token` | `200` |
 | `POST` | `/api/auth/logout` | refresh cookie + `X-CSRF-Token` | `204` |
-| `GET` | `/api/auth/sessions/` | Bearer | `200` |
+| `GET` | `/api/auth/sessions` | Bearer | `200` |
 | `DELETE` | `/api/auth/sessions/current` | Bearer | `204` |
-| `DELETE` | `/api/auth/sessions/` | Bearer | `204` |
+| `DELETE` | `/api/auth/sessions` | Bearer | `204` |
 | `DELETE` | `/api/auth/sessions/{sid}` | Bearer | `204` |
 
-`GET /api/auth/sessions/` 返回当前 Bearer token 用户的 `{ "sessions": [...] }`。每项包含 `id`、`expires_at`、`session_only` 和 `current`。
+`GET /api/auth/sessions` 返回当前 Bearer token 用户的 `{ "sessions": [...] }`。每项包含 `id`、`expires_at`、`session_only` 和 `current`。
 
 ## 节点接口
 
@@ -93,7 +95,10 @@ Bearer 可选端点会把无效 Bearer 当作匿名请求。
 | --- | --- | --- | --- | --- |
 | `POST` | `/api/node/identity` | `X-Node-Secret` | `{}` | `200` |
 | `POST` | `/api/node/metrics` | `X-Node-Secret` | `NodeReport` | `200` |
-| `POST` | `/api/node/static` | `X-Node-Secret` | `Static` | `200` |
+| `POST` | `/api/node/static` | `X-Node-Secret` | `Static` | `200` 和 JSON 对象 `{}` |
+| `POST` | `/api/node/virt` | `X-Node-Secret` | VM 快照 | `204` |
+
+Dash 在解码请求体前检查节点密钥。所有节点 HTTP 接口按 IPv4 /24 或 IPv6 /40 网段共享每分钟 600 次入口鉴权失败限额，超额后鉴权失败返回 `429 rate_limited`。有效密钥仍可使用。指标和 VM 快照在写入前复核密钥，复核失败返回 `401 unauthorized`，不写入也不计入限额。
 
 `/api/node/metrics` 成功响应：
 
@@ -326,12 +331,12 @@ SMART 温度历史只来自后端确认的物理盘。虚拟盘和 RAID 设备�
 | 路径 | 返回内容 |
 | --- | --- |
 | `/theme/runtime.json` | 当前主题的 `manifest` 和 `css`。已启用的管理员样式放在 `custom_css` 中。 |
-| `/theme/active.json` | 已解析的清单，默认主题返回 `404` |
+| `/theme/active.json` | 已解析的清单，默认主题返回 `404 not_found` |
 | `/theme/active.css` | 主题包 CSS，默认主题返回空样式 |
 | `/theme/preview/{id}.png` | 预览图 |
 | `/theme/assets/{id}.{sha256}.{filename}` | 包内图片，按内容摘要缓存一年 |
 
-使用默认主题或回退到默认主题时，运行时接口返回 `204`。若启用了管理员 CSS，返回 `200`，其中 `manifest` 为 `null`、`css` 为空字符串，另含 `custom_css`。存储读取失败返回 `503`。
+使用默认主题或回退到默认主题时，运行时接口返回 `204`。若启用了管理员 CSS，返回 `200`，其中 `manifest` 为 `null`、`css` 为空字符串，另含 `custom_css`。存储读取失败返回 `503 theme_unavailable`。这两个 JSON 端点的 GET 错误响应均包含 `code` 和 `message`。
 
 ## PVE 访问权限
 
@@ -402,7 +407,7 @@ helper 读取 `/etc/pve/qemu-server/<vmid>.conf` 的当前配置，忽略待应�
 
 最多 4096 台 VM，ID 不得重复；名称和宿主名最多 255 字节，状态字符串最多 64 字节，错误最多 1024 字节。计数器须为非负有符号 64 位整数；`ttl_seconds` 为 1–3600 秒；采集时间最多超前服务端 5 分钟。
 
-非法 JSON 或数据返回 `400 invalid_virt`；body 超限返回 `413 body_too_large`；密钥无效返回 `401 unauthorized`，失败鉴权按 IP 限流；快照更新失败返回 `503 virt_unavailable`。
+非法 JSON 或数据返回 `400 invalid_virt`。请求体超限返回 `413 body_too_large`。密钥无效返回 `401 unauthorized`，只有入口鉴权失败受限流约束。快照更新失败返回 `503 virt_unavailable`。
 
 Dash 在 Redis 中缓存每宿主最新一份快照，`--no-redis` 使用进程内存。快照从接收起保留 10 分钟。重复或较旧报告返回 `204`，不覆盖快照或刷新接收时间；采样时间已超过 10 分钟的报告也返回 `204`，不再缓存。
 

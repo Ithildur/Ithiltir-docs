@@ -86,7 +86,7 @@ Body：
 
 ## `/api/node/static`
 
-请求 body 是 `Static`。见 [运行时指标结构](./metrics-schema.md)。
+请求体是 `Static`，见[运行时指标结构](./metrics-schema.md)。成功返回 HTTP 200 和 JSON 对象 `{}`。客户端应按状态码判断成功。
 
 静态信息会在节点启动后上报一次；采集不完整时继续重试。Push 失败恢复后也会补发。
 
